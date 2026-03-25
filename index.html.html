@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardiff Taxi Knowledge — Study System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a23;
+    --surface2: #1e2433;
+    --border: #2a3145;
+    --accent: #f5c842;
+    --accent2: #3b82f6;
+    --red: #ef4444;
+    --green: #22c55e;
+    --text: #e8eaf0;
+    --muted: #7a8499;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', cursive; font-size: 22px; color: var(--accent); letter-spacing: 2px; margin-right: 16px; }
+  .nav-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* MAIN */
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* HOME DASHBOARD */
+  .hero { text-align: center; padding: 40px 0 32px; }
+  .hero h1 { font-family: 'Bebas Neue', cursive; font-size: 52px; letter-spacing: 3px; line-height: 1; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); margin-top: 10px; font-size: 15px; }
+
+  .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 32px; }
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+  }
+  .module-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(245,200,66,0.12); }
+  .module-card .icon { font-size: 28px; margin-bottom: 12px; }
+  .module-card h3 { font-size: 15px; font-weight: 600; }
+  .module-card p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .module-card .count { font-family: 'Bebas Neue', cursive; font-size: 32px; color: var(--accent); margin-top: 8px; }
+
+  /* PROGRESS BAR */
+  .progress-bar { background: var(--border); border-radius: 4px; height: 6px; margin-top: 8px; }
+  .progress-fill { background: var(--accent); height: 6px; border-radius: 4px; transition: width 0.4s; }
+
+  /* FLASHCARD SECTION */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: gap; gap: 12px; }
+  .section-header h2 { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 2px; }
+  .category-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .flashcard-area { display: flex; flex-direction: column; align-items: center; }
+  .card-counter { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+  .flashcard {
+    width: 100%;
+    max-width: 640px;
+    min-height: 280px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    user-select: none;
+  }
+  .flashcard:hover { transform: scale(1.01); }
+  .flashcard.revealed { border-color: var(--accent); }
+  .card-label { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 16px; }
+  .card-question { font-size: 18px; font-weight: 500; line-height: 1.5; }
+  .card-answer {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    line-height: 1.7;
+    display: none;
+  }
+  .flashcard.revealed .card-answer { display: block; }
+  .card-hint { font-size: 12px; color: var(--muted); margin-top: 20px; }
+
+  .flashcard-controls { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #f7d65f; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+  .btn-success { background: transparent; color: var(--green); border: 1px solid var(--green); }
+
+  /* QUIZ SECTION */
+  .quiz-question { font-size: 20px; font-weight: 500; line-height: 1.5; margin-bottom: 24px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .quiz-option:hover:not(.disabled) { border-color: var(--accent2); background: rgba(59,130,246,0.1); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(34,197,94,0.1); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); color: var(--red); }
+  .quiz-option.disabled { cursor: default; }
+
+  .quiz-feedback { margin-top: 20px; padding: 16px 20px; border-radius: 10px; font-size: 14px; line-height: 1.6; display: none; }
+  .quiz-feedback.correct { background: rgba(34,197,94,0.1); border: 1px solid var(--green); color: var(--green); }
+  .quiz-feedback.wrong { background: rgba(239,68,68,0.1); border: 1px solid var(--red); }
+  .quiz-feedback .correct-ans { color: var(--green); font-weight: 600; }
+
+  .quiz-score { text-align: center; padding: 40px; }
+  .score-big { font-family: 'Bebas Neue', cursive; font-size: 80px; color: var(--accent); }
+  .score-label { font-size: 16px; color: var(--muted); }
+
+  /* REFERENCE SECTION */
+  .ref-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .ref-tab { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .ref-tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+
+  .ref-content { display: none; }
+  .ref-content.active { display: block; }
+
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ref-table th { text-align: left; padding: 10px 14px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .ref-table td { padding: 10px 14px; border-bottom: 1px solid rgba(42,49,69,0.5); vertical-align: top; }
+  .ref-table tr:hover td { background: var(--surface2); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: rgba(245,200,66,0.15); color: var(--accent); }
+
+  .search-box {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    margin-bottom: 16px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--muted); }
+
+  /* ROUTES */
+  .route-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .route-header { padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+  .route-header:hover { background: var(--surface2); }
+  .route-num { font-family: 'Bebas Neue', cursive; font-size: 18px; color: var(--accent); min-width: 40px; }
+  .route-title { font-size: 14px; font-weight: 500; flex: 1; padding: 0 12px; }
+  .route-toggle { color: var(--muted); font-size: 18px; transition: transform 0.2s; }
+  .route-item.open .route-toggle { transform: rotate(180deg); }
+  .route-body { padding: 0 18px 16px; display: none; }
+  .route-item.open .route-body { display: block; }
+  .route-path { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); line-height: 1.8; white-space: pre-wrap; }
+  .route-arrow { color: var(--muted); margin: 0 2px; }
+
+  /* SUMMARY */
+  .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .summary-card h3 { font-family: 'Bebas Neue', cursive; font-size: 20px; letter-spacing: 1px; color: var(--accent); margin-bottom: 12px; }
+  .summary-card p, .summary-card li { font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .summary-card li { margin-left: 20px; margin-bottom: 4px; }
+  .summary-card strong { color: var(--text); }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin: 2px; }
+  .badge-yellow { background: rgba(245,200,66,0.15); color: var(--accent); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent2); }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+
+  /* MISC */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .text-muted { color: var(--muted); }
+  .text-accent { color: var(--accent); }
+  .mt-16 { margin-top: 16px; }
+
+  /* session timer */
+  .session-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 20px; display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .session-time { font-family: 'Bebas Neue', cursive; font-size: 28px; color: var(--accent); }
+  .session-label { font-size: 12px; color: var(--muted); }
+  .session-controls { margin-left: auto; display: flex; gap: 8px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🚖 CDF TAXI</div>
+  <button class="nav-btn active" onclick="showSection('home')">Home</button>
+  <button class="nav-btn" onclick="showSection('flashcards')">Flashcards</button>
+  <button class="nav-btn" onclick="showSection('quiz')">Quiz</button>
+  <button class="nav-btn" onclick="showSection('routes')">Routes</button>
+  <button class="nav-btn" onclick="showSection('reference')">Reference</button>
+  <button class="nav-btn" onclick="showSection('summary')">Summary</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<div class="section active" id="home">
+  <div class="hero">
+    <h1>CARDIFF TAXI<br><span>KNOWLEDGE TEST</span></h1>
+    <p>Your complete study system — 15-30 min sessions</p>
+  </div>
+
+  <div class="session-bar">
+    <div>
+      <div class="session-time" id="timer">00:00</div>
+      <div class="session-label">Session time</div>
+    </div>
+    <div style="flex:1; padding:0 20px;">
+      <div style="font-size:13px; margin-bottom:6px;">Session target: <strong>25 minutes</strong></div>
+      <div class="progress-bar"><div class="progress-fill" id="timer-fill" style="width:0%"></div></div>
+    </div>
+    <div class="session-controls">
+      <button class="icon-btn" onclick="toggleTimer()" id="timer-btn" title="Start/Pause">▶</button>
+      <button class="icon-btn" onclick="resetTimer()" title="Reset">↺</button>
+    </div>
+  </div>
+
+  <div class="module-grid">
+    <div class="module-card" onclick="showSection('flashcards')">
+      <div class="icon">🃏</div>
+      <h3>Flashcards</h3>
+      <p>Test yourself on licensing rules, locations & more</p>
+      <div class="count">120+</div>
+      <p>cards</p>
+    </div>
+    <div class="module-card" onclick="showSection('quiz')">
+      <div class="icon">✅</div>
+      <h3>Quiz Mode</h3>
+      <p>Multiple choice questions with scoring</p>
+      <div class="count">5</div>
+      <p>categories</p>
+    </div>
+    <div class="module-card" onclick="showSection('routes')">
+      <div class="icon">🗺️</div>
+      <h3>Routes</h3>
+      <p>All 177 navigation routes with full directions</p>
+      <div class="count">177</div>
+      <p>routes</p>
+    </div>
+    <div class="module-card" onclick="showSection('reference')">
+      <div class="icon">📋</div>
+      <h3>Reference</h3>
+      <p>Hotels, hospitals, pubs, police stations & more</p>
+      <div class="count">8</div>
+      <p>categories</p>
+    </div>
+    <div class="module-card" onclick="showSection('summary')">
+      <div class="icon">📖</div>
+      <h3>Study Notes</h3>
+      <p>Key facts, rules & memory aids</p>
+      <div class="count">6</div>
+      <p>topics</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; font-size:13px; color:var(--muted);">
+    <strong style="color:var(--accent)">💡 Study Tip:</strong> Start with <strong style="color:var(--text)">Summary</strong> to get an overview, then use <strong style="color:var(--text)">Flashcards</strong> to drill key facts, and finish with <strong style="color:var(--text)">Quiz</strong> to test yourself. Practice routes separately using the <strong style="color:var(--text)">Routes</strong> section.
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="section" id="flashcards">
+  <div class="section-header">
+    <h2>Flashcards</h2>
+    <select class="category-select" id="fc-category" onchange="loadFlashcards()">
+      <option value="licensing">Licensing Rules</option>
+      <option value="locations">Key Locations</option>
+      <option value="hospitals">Hospitals</option>
+      <option value="hotels">Hotels</option>
+      <option value="police">Police Stations</option>
+      <option value="tourist">Tourist Attractions</option>
+      <option value="public">Public Buildings</option>
+    </select>
+  </div>
+
+  <div class="flashcard-area">
+    <div class="card-counter" id="fc-counter">Card 1 of 1</div>
+    <div class="flashcard" id="flashcard" onclick="revealCard()">
+      <div class="card-label" id="card-label">Question</div>
+      <div class="card-question" id="card-q">Loading...</div>
+      <div class="card-answer" id="card-a"></div>
+      <div class="card-hint" id="card-hint">👆 Click to reveal answer</div>
+    </div>
+    <div class="flashcard-controls">
+      <button class="btn btn-danger" onclick="markCard('hard')">😰 Hard</button>
+      <button class="btn btn-secondary" onclick="nextCard()">Skip →</button>
+      <button class="btn btn-success" onclick="markCard('easy')">✓ Got it</button>
+    </div>
+    <div style="margin-top:16px; font-size:12px; color:var(--muted);" id="fc-score-display">Score: 0 easy / 0 hard</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="section" id="quiz">
+  <div class="section-header">
+    <h2>Quiz Mode</h2>
+    <select class="category-select" id="quiz-category" onchange="startQuiz()">
+      <option value="licensing">Licensing Rules</option>
+      <option value="locations">Locations</option>
+      <option value="hospitals">Hospitals</option>
+      <option value="hotels">Hotels</option>
+      <option value="mixed">Mixed</option>
+    </select>
+  </div>
+
+  <div id="quiz-area">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <span class="text-muted" id="quiz-counter">Question 1 of 10</span>
+      <span style="font-family:'Bebas Neue'; font-size:20px; color:var(--accent);" id="quiz-score-live">Score: 0</span>
+    </div>
+    <div class="progress-bar" style="margin-bottom:24px;"><div class="progress-fill" id="quiz-progress" style="width:10%"></div></div>
+    <div class="quiz-question" id="quiz-q">Loading question...</div>
+    <div class="quiz-options" id="quiz-opts"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+      <button class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()" style="display:none;">Next Question →</button>
+    </div>
+  </div>
+
+  <div class="quiz-score" id="quiz-result" style="display:none;">
+    <div class="score-big" id="score-big">0/10</div>
+    <div class="score-label">Questions Correct</div>
+    <div style="margin-top:16px; color:var(--muted); font-size:14px;" id="score-msg"></div>
+    <button class="btn btn-primary mt-16" onclick="startQuiz()">Try Again</button>
+    <button class="btn btn-secondary mt-16" style="margin-left:8px;" onclick="showSection('flashcards')">Practice Flashcards</button>
+  </div>
+</div>
+
+<!-- ROUTES -->
+<div class="section" id="routes">
+  <div class="section-header">
+    <h2>Navigation Routes</h2>
+    <span style="color:var(--muted); font-size:13px;">177 routes</span>
+  </div>
+  <input type="text" class="search-box" id="route-search" placeholder="🔍 Search by place name or route number..." oninput="filterRoutes()">
+  <div id="routes-list"></div>
+</div>
+
+<!-- REFERENCE -->
+<div class="section" id="reference">
+  <div class="section-header"><h2>Reference Tables</h2></div>
+  <div class="ref-tabs">
+    <button class="ref-tab active" onclick="showRef('hotels')">Hotels</button>
+    <button class="ref-tab" onclick="showRef('hospitals')">Hospitals</button>
+    <button class="ref-tab" onclick="showRef('police')">Police</button>
+    <button class="ref-tab" onclick="showRef('tourist')">Tourist Spots</button>
+    <button class="ref-tab" onclick="showRef('public')">Public Bldgs</button>
+    <button class="ref-tab" onclick="showRef('pubs')">Pubs</button>
+    <button class="ref-tab" onclick="showRef('interest')">Places of Interest</button>
+  </div>
+  <input type="text" class="search-box" id="ref-search" placeholder="🔍 Search..." oninput="filterRef()">
+
+  <div class="ref-content active" id="ref-hotels"><table class="ref-table"><thead><tr><th>Hotel</th><th>Road</th><th>Area</th></tr></thead><tbody id="hotels-body"></tbody></table></div>
+  <div class="ref-content" id="ref-hospitals"><table class="ref-table"><thead><tr><th>Hospital</th><th>Road</th><th>Area</th></tr></thead><tbody id="hospitals-body"></tbody></table></div>
+  <div class="ref-content" id="ref-police"><table class="ref-table"><thead><tr><th>Station</th><th>Road</th><th>Area</th></tr></thead><tbody id="police-body"></tbody></table></div>
+  <div class="ref-content" id="ref-tourist"><table class="ref-table"><thead><tr><th>Attraction</th><th>Road</th><th>Area</th></tr></thead><tbody id="tourist-body"></tbody></table></div>
+  <div class="ref-content" id="ref-public"><table class="ref-table"><thead><tr><th>Building</th><th>Road</th><th>Area</th></tr></thead><tbody id="public-body"></tbody></table></div>
+  <div class="ref-content" id="ref-pubs"><table class="ref-table"><thead><tr><th>Pub</th><th>Road</th><th>Area</th></tr></thead><tbody id="pubs-body"></tbody></table></div>
+  <div class="ref-content" id="ref-interest"><table class="ref-table"><thead><tr><th>Place</th><th>Road</th><th>Area</th></tr></thead><tbody id="interest-body"></tbody></table></div>
+</div>
+
+<!-- SUMMARY / STUDY NOTES -->
+<div class="section" id="summary">
+  <div class="section-header"><h2>Study Notes</h2></div>
+
+  <div class="summary-card">
+    <h3>🚖 Hackney vs Private Hire — Key Differences</h3>
+    <div class="two-col">
+      <div>
+        <strong style="color:var(--accent)">HACKNEY CARRIAGE (Taxi)</strong>
+        <ul style="margin-top:8px;">
+          <li>Colour: <strong>Black & White</strong> or all black</li>
+          <li>Plate: <strong>White</strong></li>
+          <li>Can <strong>ply for hire</strong> on the street</li>
+          <li>Can be used as private hire (not vice versa)</li>
+          <li>Must use meter (or less) within city</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color:var(--accent2)">PRIVATE HIRE (Minicab)</strong>
+        <ul style="margin-top:8px;">
+          <li>Colour: <strong>Any colour EXCEPT black & white</strong></li>
+          <li>Plate: <strong>Yellow</strong></li>
+          <li>Pre-booked calls only through company</li>
+          <li>Meter not legally required (but conventional)</li>
+          <li>Work must go through company booking system</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <h3>⚖️ Licensing — Key Rules to Remember</h3>
+    <ul>
+      <li><strong>Safety equipment:</strong> Must carry First Aid Kit + Fire Extinguisher</li>
+      <li><strong>Lost property:</strong> Try to find owner within 48hrs, then hand to police station (get a reference number)</li>
+      <li><strong>Accident:</strong> Must notify Council within <strong>72 hours</strong></li>
+      <li><strong>Route to take:</strong> Shortest & most direct unless told otherwise by customer</li>
+      <li><strong>Guide dogs:</strong> MUST carry all assistance dogs (Yellow = blind, Burgundy = deaf, Red = diabetic). Not obliged to carry pets.</li>
+      <li><strong>Tariff card:</strong> Must be in full view of customer</li>
+      <li><strong>Driver ID badge:</strong> On your person at all times when on duty (lapel or lanyard — NEVER on rear view mirror)</li>
+      <li><strong>Capacity:</strong> Max 4 in saloon, 5/6 in London cab FX4, 7 in Eurocab (max 8)</li>
+      <li><strong>Stop notice:</strong> Vehicle cannot be used until ALL faults rectified and council signs off</li>
+      <li><strong>Minimum tread depth:</strong> 1.6mm</li>
+      <li><strong>Who can inspect you:</strong> Police officer, Licensing Officer, or DVSA officer</li>
+      <li><strong>Remove plate and still work:</strong> Only for weddings or funerals</li>
+    </ul>
+  </div>
+
+  <div class="summary-card">
+    <h3>🏥 Hospitals — Quick Reference</h3>
+    <ul>
+      <li><strong>UHW</strong> — King George V Drive, <span class="badge badge-yellow">Heath</span></li>
+      <li><strong>Llandough</strong> — Penlan Road, <span class="badge badge-blue">Llandough</span></li>
+      <li><strong>Rookwood</strong> — Fairwater Road, <span class="badge badge-yellow">Llandaff</span></li>
+      <li><strong>Velindre (Cancer)</strong> — Velindre Road, <span class="badge badge-blue">Whitchurch</span></li>
+      <li><strong>Spire (BUPA)</strong> — Croescadarn Road, <span class="badge badge-yellow">Pentwyn</span></li>
+      <li><strong>St Davids</strong> — Cowbridge Road East, <span class="badge badge-blue">Canton</span></li>
+    </ul>
+  </div>
+
+  <div class="summary-card">
+    <h3>🏛️ Key Buildings — Quick Reference</h3>
+    <ul>
+      <li><strong>City Hall</strong> — Gorsedd Gardens Road, Cathays Park</li>
+      <li><strong>National Assembly (Senedd)</strong> — Pierhead Street, Bay</li>
+      <li><strong>County Hall</strong> — Hemmingway Road, Bay</li>
+      <li><strong>Crown Court</strong> — King Edward VII Ave, Cathays Park</li>
+      <li><strong>Magistrates Court</strong> — Fitzalan Place, Adamsdown</li>
+      <li><strong>Companies House</strong> — Crown Way, Maindy</li>
+      <li><strong>Cardiff Central Station</strong> — Central Square</li>
+      <li><strong>HMP Cardiff</strong> — Knox Road, City Centre</li>
+      <li><strong>Registry Office</strong> — King Edward VII Ave, Cathays Park</li>
+    </ul>
+  </div>
+
+  <div class="summary-card">
+    <h3>🗺️ Cardiff Districts — Geography Overview</h3>
+    <p>Cardiff is organised roughly like this:</p>
+    <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:6px;">
+      <span class="badge badge-yellow">City Centre</span>
+      <span class="badge badge-blue">Cardiff Bay (south)</span>
+      <span class="badge badge-green">Cathays/Roath (east of centre)</span>
+      <span class="badge badge-yellow">Canton/Pontcanna (west)</span>
+      <span class="badge badge-blue">Heath (north)</span>
+      <span class="badge badge-green">Whitchurch/Rhiwbina (north)</span>
+      <span class="badge badge-yellow">Llanishen/Thornhill (north-east)</span>
+      <span class="badge badge-blue">Pentwyn/Llanrumney (east)</span>
+      <span class="badge badge-green">Grangetown/Leckwith (south-west)</span>
+      <span class="badge badge-yellow">St Fagans/Fairwater (west)</span>
+    </div>
+    <p style="margin-top:12px;">Key roads: <strong>A470 (North Road)</strong> runs north-south through centre. <strong>Eastern Avenue</strong> connects east Cardiff. <strong>A48 / Cowbridge Road</strong> runs east-west. <strong>A4232</strong> is the Bay Link Road.</p>
+  </div>
+
+  <div class="summary-card">
+    <h3>🍺 Pub Districts — Memory Aid</h3>
+    <p style="margin-bottom:10px;">The exam covers pubs by district. Remember the main roads in each:</p>
+    <ul>
+      <li><strong>City Centre:</strong> St Mary Street, Westgate Street, The Hayes</li>
+      <li><strong>Canton:</strong> Cowbridge Road East, Llandaff Road</li>
+      <li><strong>Cathays:</strong> Crwys Road, Whitchurch Road, City Road area</li>
+      <li><strong>Roath:</strong> Albany Road, City Road</li>
+      <li><strong>Pontcanna:</strong> Cathedral Road</li>
+      <li><strong>Llandaff:</strong> Cardiff Road, High Street</li>
+      <li><strong>Whitchurch:</strong> Merthyr Road, Old Church Road</li>
+      <li><strong>Llanishen:</strong> Ty Glas Road, Thornhill Road</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ============ DATA ============
+
+const hotels = [
+  ["Hilton Hotel","Greyfriars Rd","City Centre"],["Park Plaza","Greyfriars Rd","City Centre"],["Jurys Hotel","Park Place","City Centre"],["Angel Hotel","Castle Street","City Centre"],["Holiday Inn","Cowbridge Rd East","City Centre"],["Sandringham Hotel","St Marys Street","City Centre"],["Royal Hotel","St Marys Street","City Centre"],["Clayton Hotel","St Marys Street","City Centre"],["Park Inn","Mary Ann Street","City Centre"],["The Marriot","Mill Lane","City Centre"],["Radisson Blu","Bute Terrace","City Centre"],["The Citrus","Bute Terrace","City Centre"],["The Ibis Hotel","Churchill Way","City Centre"],["Premier Inn","Churchill Way","City Centre"],["Travelodge (Centre)","St Marys Street","City Centre"],["Sleeperz Hotel","Station Approach","City Centre"],["The Travelodge","Queens Street","City Centre"],["Novotel","Schooner Way","Cardiff Bay"],["Holiday Inn Express","Longueil Close","Cardiff Bay"],["Future Inn","Hemmingway Road","Cardiff Bay"],["Travelodge (Bay)","Hemmingway Road","Cardiff Bay"],["St Davids Hotel","Havannah Street","Cardiff Bay"],["Premier Inn (South)","Keen Road","Adamsdown"],["The Ibis Hotel","Tyndall Street","Adamsdown"],["Holland House (Mercure)","Newport Road","Roath"],["Premier Inn (David Lloyd)","Ipswich Road","Roath Common"],["Park Inn (Llanedyrn)","Circle Way East","Llanedyrn"],["Premier Inn (East)","Pentwyn Road","Pentwyn"],["Campanile Hotel","Caxton Place","Pentwyn"],["Ibis Hotel (East)","Malthouse Avenue","Cardiff Gate"],["Premier Inn (East)","Newport Road","Castleton"],["St Mellons Country Hotel","Newport Road","Castleton"],["Cardiff International","Merthyr Road","Tongwynlais"],["Village Hotel","Pendywyallt Road","Coryton"],["Travelodge (West)","Junction 33","M4 West"],["Manor Park","Thornhill Road","Thornhill"],["New House Country","Thornhill Road","Thornhill"],["Jolyons Hotel","Cathedral Road","Pontcanna"],["Cathedral 72","Cathedral Road","Pontcanna"],["Lincoln House","Cathedral Road","Pontcanna"],["Elgano","Cathedral Road","Pontcanna"],["The Cayo","Cathedral Road","Pontcanna"],["The Beverley","Cathedral Road","Pontcanna"],["Innkeepers Lodge","Cathedral Road","Pontcanna"],["Cathedral House","Cathedral Road","Pontcanna"],["The Town House","Newport Road","Roath"],["Copthorne Hotel","Copthorne Way","Culverhouse Cross"]
+];
+
+const hospitals = [
+  ["UHW","King George V Drive","Heath"],["Llandough UHW","Penlan Road","Llandough"],["Rookwood","Fairwater Road","Llandaff"],["Velindre (Cancer)","Velindre Road","Whitchurch"],["Whitchurch Hospital","Park Road","Whitchurch"],["Spire Hospital","Croescadarn Road","Pentwyn"],["St Davids Hospital","Cowbridge Road East","Canton"],["Barry Community","Colcot Road","Barry"],["Royal Gwent","Cardiff Road","Newport"],["Neville Hall","Brecon Road","Abergavenny"],["Royal Glamorgan","Ynys Mardy Rd","Llantrisant"],["Singleton","Sketty Lane","Swansea"],["Morriston","Heol Maes Eglwys","Swansea"],["Princess of Wales","Coity","Bridgend"],["Prince Charles","Gurnos","Merthyr Tydfil"],["Blood Transfusion Service","Ely Valley Road","Pontyclun"]
+];
+
+const police = [
+  ["Fairwater Police Station","Norbury Road","Fairwater"],["Roath Police Station","Clifton Street","Roath"],["Rumney Police Station","Newport Road","Rumney"],["City Centre Police Station","King Edward VII Ave","Cathays Park"],["Cardiff Bay Police Station","James Street","Bay"],["Ely Police Station","Cowbridge Rd West","Ely"],["Llanishen Police Station","Station Road","Llanishen"],["St Mellons Police Station","Crickhowell Road","St Mellons"],["Cathays Police Station","Crwys Road","Cathays"]
+];
+
+const tourist = [
+  ["Millennium Centre","Bute Place","Cardiff Bay"],["Mermaid Quay","Bute Street","Cardiff Bay"],["Techniquest","Stuart Street","Cardiff Bay"],["Pierhead Building","Plas Roald Dahl","Cardiff Bay"],["Red Dragon Centre","Hemmingway Road","Cardiff Bay"],["Cardiff Ice Arena","Olympian Way","Sports Village"],["Wales Swimming Pool","Empire Way","Sports Village"],["White Water Centre","Watkiss Way","Sports Village"],["Cardiff Castle","Castle St","City Centre"],["Principality Stadium","Westgate St","City Centre"],["Cardiff Arms Park","Westgate St","City Centre"],["St Davids Shopping Centre","The Hayes","City Centre"],["National Museum","Gorsedd Gardens Rd","Cathays Park"],["Bute Park","Cowbridge Rd East","City Centre"],["SWALEC Stadium (Cricket)","Sophia Gardens","Riverside"],["Leckwith Stadium (Athletics)","Leckwith Road","Leckwith"],["Cardiff City Stadium","Leckwith Road","Leckwith"],["Llandaff Cathedral","Cathedral Close","Llandaff City"],["Victoria Park","Cowbridge Road East","Canton"],["Roath Park","Lake Road East/West","Lakeside"],["Castle Coch","Castle Road","Tongwynlais"],["Museum of Welsh Life","Castle Hill","St Fagans"],["Cefn Onn Parc","Cherry Orchard Rd","Lisvane"],["Cosmeston Park","Lavernock Rd","Lavernock"],["Barry Island Funfair","Barry Island","Barry"]
+];
+
+const publicBuildings = [
+  ["National Assembly (Senedd)","Pierhead Street","Bay"],["National Assembly (Admin)","King Edward VII Ave","Cathays Park"],["County Hall","Hemmingway Road","Bay"],["City Hall","Gorsedd Gardens Road","Cathays Park"],["Crown Court","King Edward VII Ave","Cathays Park"],["Coroners Court","King Edward VII Ave","Cathays Park"],["County Court","Park Street","City Centre"],["Magistrates Court","Fitzalan Place","Adamsdown"],["Mansion House (Lord Mayor)","Richmond Road","Roath"],["Companies House","Crown Way","Maindy"],["Cardiff Bus Depot","Sloper Road","Leckwith"],["Registry Office","King Edward VII Ave","Cathays Park"],["Pierhead Building","Pierhead Street","Bay"],["Fire Service HQ","Adams Street","Adamsdown"],["Cardiff Central Station","Central Square","City Centre"],["Queens Street Station","Station Terrace","City Centre"],["HMP Cardiff","Knox Road","City Centre"],["St Davids Cathedral","Charles Street","City Centre"],["Llandaff Cathedral","Cathedral Close","Llandaff"],["S Wales Islamic Centre","Alice Street","Bay"],["Jewish Synagogue","Cyncoed Gardens","Cyncoed"],["Sikh Centre Cardiff","Tudor Street","Riverside"]
+];
+
+const pubs = [
+  ["The Canadian","Pearl Street","Adamsdown"],["The Clifton","Clifton Street","Adamsdown"],["The Cottage","Sanquhar Street","Adamsdown"],["The Royal Oak","Broadway","Adamsdown"],["The Birchgrove","Birchgrove Road","Birchgrove"],["Canton Cross Vaults","Leckwith Road","Canton"],["The Admiral Napier","Cowbridge Road East","Canton"],["The Corporation","Cowbridge Road East","Canton"],["The Ivor Davies","Cowbridge Road East","Canton"],["The Victoria Park","Cowbridge Road East","Canton"],["Salt Bar","Mermaid Quay","Cardiff Bay"],["The Eli Jenkins","Bute Crescent","Cardiff Bay"],["The Mount Stuart","Mermaid Quay","Cardiff Bay"],["The Packet Hotel","Bute Street","Cardiff Bay"],["The Waterguard","Harbour Drive","Cardiff Bay"],["The Crwys","Crwys Road","Cathays"],["The Mackintosh","Mundy Place","Cathays"],["The Pen and Wig","Park Grove","Cathays"],["The Woodville","Woodville Road","Cathays"],["Dempseys","Castle Street","City Centre"],["The City Arms","Quay Street","City Centre"],["The Gatekeeper","Westgate Street","City Centre"],["The Golden Cross","Hayes Bridge Road","City Centre"],["The Old Arcade","Church Street","City Centre"],["The Owain Glyndwr","St Johns Square","City Centre"],["The Prince of Wales","St Mary Street","City Centre"],["The Queens Vaults","Westgate Street","City Centre"],["Traders Tavern","David Street","City Centre"],["Walkabout","St Mary Street","City Centre"],["The Fairwater","St Fagans Road","Fairwater"],["The Black Griffin","Church Road","Lisvane"],["The Black Lion","Cardiff Road","Llandaff"],["The Heathcock","Bridge Street","Llandaff"],["The Pineapple","Station Road","Llandaff North"],["The Hollybush","Glyn Coed Road","Pentwyn"],["The Beverly Hotel","Cathedral Road","Pontcanna"],["The Conway","Conway Road","Pontcanna"],["The Halfway","Cathedral Road","Pontcanna"],["Claude Hotel","Albany Road","Roath"],["The Albany","Donald Street","Roath"],["The Andrew Buchan","Albany Road","Roath"],["The Ernest Willows","City Road","Roath"],["The Poets Corner","City Road","Roath"],["The Monkstone Inn","Newport Road","Rumney"],["The Old Cross Inn","Newport Road","Rumney"],["The Plymouth Arms","Crofft Y Genau Road","St Fagans"],["The Bluebell Inn","Newport Road","St Mellons"],["The Fox and Hounds","Chapel Row","St Mellons"],["The Pendragon","Excalibur Drive","Thornhill"],["Royal Oak","Merthyr Road","Whitchurch"],["The Fox and Hounds","Old Church Road","Whitchurch"],["The Malsters Arms","Merthyr Road","Whitchurch"],["The Plough","Penlline Road","Whitchurch"],["Three Elms","Merthyr Road","Whitchurch"],["The Deri Inn","Heol y Deri","Rhiwbina"],["The Nine Giants","Heol Llanishen Fach","Rhiwbina"],["The Church Inn","Ty Glas Road","Llanishen"],["The Ffynnon Wen","Thornhill Road","Llanishen"]
+];
+
+const interest = [
+  ["Sherman Theatre","Sengenhydd Rd","Cathays"],["New Theatre","Greyfriars Road","City Centre"],["St Davids Hall","The Hayes","City Centre"],["Motorpoint Arena","Mary Ann Street","City Centre"],["Chapter Arts Theatre","Market Place","Canton"],["The Gate Theatre","Keppoch Street","Roath"],["Vue Cinema","Stadium","City Centre"],["Odeon Cinema","Red Dragon Centre","Bay"],["Cineworld Cinema","Mary Ann Street","City Centre"],["BBC Studios","Llantrisant Road","Llandaff"],["ITV Studios","Assembly Square","Bay"],["S4C","Parc Ty Glas","Llanishen"],["Cardiff Met University (Cyncoed)","Cyncoed Rd","Cyncoed"],["Cardiff Met University (Llandaff)","Western Ave","Llandaff"],["Cardiff University","Museum Avenue","Cathays Park"],["Norwegian Church","Harbour Drive","Bay"],["Llanover Hall Arts Centre","Romilly Road","Canton"],["Maindy Army Barracks","Whitchurch Road","Heath"],["Capital Retail Park","Leckwith Road","Leckwith"],["Cardiff Bay Retail Park","Ferry Road","Bay"],["Maelfa Shopping Centre","Llanederyn Drive","Llanederyn"],["Valegate Retail Park","Copthorne Way","Culverhouse"]
+];
+
+// ROUTES DATA
+const routes = [
+  {n:1, from:"Jurys Inn (Park Hotel)", to:"Premier Travel Inn, Pentwyn", path:"Park Place → St Andrews Place → Salisbury Road → Lowther Road → Richmond Road → Albany Road → Wellfield Road → Pen-Y-Lan Road → Cyncoed Road → Llanedeyrn Road → Eastern Avenue → Pentwyn Road"},
+  {n:2, from:"Marriot Hotel", to:"Lewis Arms (Pentyrch)", path:"a) Hayes Bridge Road → Custom House Street → St Mary Street → Wood Street → Westgate Street → Castle Street → Duke Street → Kingsway → North Road → Merthyr Road → Northern Avenue → Ynys Bridge → Main Road → Heol Goch\nb) Hayes Bridge Road → Custom House Street → St Mary Street → Wood Street → Westgate Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → Llantrisant Road → Heol Isaf → Main Road → Heol Goch"},
+  {n:3, from:"County Hall", to:"Welsh Folk Museum", path:"Hemingway Road → Lloyd George Avenue → Herbert Street → Callaghan Square → St Mary's Street → Wood Street → Tudor Street → Clare Street → Lower Cathedral Road → Cathedral Road → Penhill Road → Pencisely Road → Waungron Road → over Western Avenue → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:4, from:"Eastern Leisure Centre", to:"Llandough Hospital", path:"Llanrumney Avenue → Newport Road → Glossop Road → Moira Terrace → Adam Street → Bute Terrace → Bute Street → Callaghan Square → Tresillian Way → Penarth Road → Llandough Hill → Penlan Road"},
+  {n:5, from:"Welsh Assembly (Crickhowell House)", to:"Central Station (front entrance)", path:"a) Pierhead Street → East Bute Street → Bute Place → The Flourish → Lloyd George Avenue → Herbert Street → Callaghan Square → St Mary Street → Wood Street → Central Square\nb) Pierhead Street → East Bute Street → Bute Place → The Flourish → Lloyd George Avenue → Bute Street → Callaghan Square → St Mary Street → Wood Street → Central Square"},
+  {n:6, from:"Eastern Leisure Centre", to:"Howells School", path:"Llanrumney Avenue → Newport Road → Southern Way → Eastern Avenue → Western Avenue → Mill Lane → Cardiff Road"},
+  {n:7, from:"Llanishen Station", to:"Pantmawr Road", path:"Station Road → Ty-Glas Road → Thornhill Road → Heol Llanishen Fach → Heol Y Deri → Rhiwbina Hill → Pantmawr Road"},
+  {n:8, from:"The Philog", to:"Asda Pontprennau", path:"The Philog → Birchgrove Road → Heathwood Road → Rhyd-Y-Penau Road → Cyncoed Road → Gwern-Rhuddi Road → Pentwyn Road → Church Road → North Pentwyn Road → Heol Pontprennau → Dering Road → Cardiff Gate Retail Park"},
+  {n:9, from:"Fairwater Green", to:"Westgate Street", path:"St Fagans Road → Waungron Road → Pencisely Road → Penhill Road → Cathedral Road → Cowbridge Road East"},
+  {n:10, from:"Victoria Park", to:"Cardiff Central Fire Station (Adam Street)", path:"a) Cowbridge Road East → Neville Street → Clare Street → Clare Road → Pendyris Street → Taff Mead Embankment → Penarth Road → Tresillian Way → Callaghan Square → Bute Street → Bute Terrace → Adam Street\nb) ...→ Herbert Street → Tyndall Street → Windsor Road → Adam Street"},
+  {n:11, from:"Tesco (Western Avenue)", to:"Rhyd Y Pennau Road", path:"Excelsior Road → Western Avenue → North Road → Caerphilly Road → Heathwood Road → Rhyd-Y-Pennau Road"},
+  {n:12, from:"Greenwood Down (Drope Road)", to:"Central Square", path:"Drope Road → Michaelston Road → Green Farm Road → Grand Avenue → Cowbridge Road West → Cowbridge Road East → Lansdowne Road → Atlas Road → Kitchener Road → Ninian Park Road → Tudor Street → Wood Street → Central Square"},
+  {n:13, from:"Central Station (rear)", to:"Channel View Leisure Centre", path:"a) Penarth Road → Taff Embankment → Taff Terrace → Corporation Road → Avondale Road → Jim Driscoll Way\nb) Penarth Road → Tresillian Terrace → Dumballs Road → Clarence Road → Avondale Road → Jim Driscoll Way\nc) Penarth Road → Taff Embankment → Aber Street → Corporation Road → Cambridge Street → Kent Street → Avondale Road → Jim Driscoll Way"},
+  {n:14, from:"King George V Drive East", to:"Wilson Road", path:"King George V Drive East → Allensbank Road → Clodien Avenue → Banastre Avenue → Whitchurch Road → Gabalfa interchange → Western Avenue → Cowbridge Road West → Wilson Road"},
+  {n:15, from:"Canada Lodge", to:"Ty Glas Pub", path:"a) Heol Pant-Y-Gored → Cardiff Road → Llantrisant Road → Bridge Road → Station Road → Heol Don → Church Road → Old Church Road → Tyn-Y-Parc Road → over Manor Way → Ty-Wern Road → Caerphilly Road → Ty-Glas Road → Ty-Glas Avenue\nb) ...→ Old Church Road → Tyn-Y-Parc Road → Pantbach Road → Beulah Road → Ty-Glas Road → Ty-Glas Avenue"},
+  {n:16, from:"City Hall", to:"Pentland Close", path:"Gorsedd Gardens Road → Park Place → Colum Road → North Road → Caerphilly Road → Fford Mograig → Smith Road → Pentland Close"},
+  {n:17, from:"Mount Pleasant Avenue", to:"Ty Glas Pub", path:"Mount Pleasant Avenue → Newport Road → Southern Way → Llandeyrn Road → Cyncoed Road → Cefn Road → Lake Road East → Llandennis Road → Fidlas Road → Ty-Glas Avenue"},
+  {n:18, from:"Lewis Arms", to:"Whitchurch Golf Club", path:"Heol Goch → Main Road → B4262 → Ynys Bridge → A470 → Northern Avenue → Pantmawr Road"},
+  {n:19, from:"Lewis Arms", to:"Cardiff Met Halls (Plas Gwyne)", path:"Heol Goch → Heol Y Pentre → Church Road → Rhydlafar Drive → Llantrisant Road"},
+  {n:20, from:"Cambria Road, Ely", to:"A&E UHW", path:"Cambria Road → Green Farm Road → Cowbridge Road West → Western Avenue → Gabalfa roundabout → Hospital grounds"},
+  {n:21, from:"Wilson Road", to:"Central Station (front entrance)", path:"Wilson Road → Cowbridge Road West → Cowbridge Road East → Lansdowne Road → Atlas Road → Kitchener Road → Ninian Park Road → Tudor Street → Wood Street → Central Square"},
+  {n:22, from:"Griffin Pub, Lisvane", to:"Birchgrove Pub", path:"Church Road → Lisvane Road → Station Road → Ty-Glas Road → Caerphilly Road → Birchgrove Road"},
+  {n:23, from:"Poachers Arms (Star Inn, St Mellons)", to:"Juboraj Restaurant", path:"Newport Road → Colchester Avenue → Pen-Y-Lan Road → Ty-Draw Road → Fairoak Road → Lake Road West"},
+  {n:24, from:"Main Concourse UHW", to:"City Road", path:"a) King George V Drive → Allensbank Road → Whitchurch Road → Crwys Road → City Road\nb) ...→ Allensbank Road → Wedal Road → Fairoak Road → Shirley Road → Pen-Y-Wain Road → Mackintosh Place → City Road"},
+  {n:25, from:"Main Concourse UHW", to:"City Road → CRI Outpatients", path:"King George V Drive → Allensbank Road → Whitchurch Road → Crwys Road → City Road → Glossop Road → CRI Main Entrance"},
+  {n:26, from:"SWALEC Stadium", to:"Splott Road", path:"Sophia Close → Cathedral Road → Cowbridge Road East → Castle Street → Duke Street → Kingsway → Boulevard De Nantes → Stuttgarter Strasse → Dumfries Place → Newport Road → Fitzalan Place → Fitzalan Road → Moira Place → Constellation Street → Tin Street → Pearl Street → Splott Road"},
+  {n:27, from:"Radyr Court Inn", to:"Three Elms", path:"Rachel Close → Danescourt Way → Llantrisant Road → Bridge Road → Gabalfa Road → Gabalfa Avenue → College Road → Merthyr Road"},
+  {n:28, from:"Asda Pontprennau", to:"Channel View Leisure Centre", path:"Dering Road → Heol Pontprennau → North Pentwyn Link Road → Eastern Avenue → Llanedeyrn interchange → Southern Way → Newport Road → Fitzalan Place → Adam Street → Bute Terrace → Bute Street → Callaghan Square → Tresillian Way → Penarth Road → ... → Avondale Road → Jim Driscoll Way"},
+  {n:29, from:"Pendragon", to:"Royal Oak", path:"Excalibur Drive → Heol Hir → Station Road → Fidlas Road → Llandennis Road → Lake Road West → Ninian Road → Marlborough Road → Albany Road → Newport Road → Beresford Road"},
+  {n:30, from:"Marriot Hotel", to:"Radyr Lawn Tennis Club", path:"a) Mill Lane → Hayes Bridge Road → Custom House Street → St Mary Street → Wood Street → Tudor Street → Clare Street → Lower Cathedral Road → Cathedral Road → Penhill Road → Cardiff Road → Llantrisant Road → Heol Isaf\nb) ...via Wood Street → Scott Road → Park Street → Westgate Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → Llantrisant Road → Heol Isaf"},
+  {n:31, from:"Central Station (side rank)", to:"Boulders", path:"Saunders Road → Custom House Street → Bute Terrace → Adam Street → Moira Terrace → Glossop Road → Newport Road → Four Elms Road → Broadway → Newport Road → Rover Way → Pengam Road → St Catherine's Park Trading Estate"},
+  {n:32, from:"Central Train Station (front)", to:"Boulders", path:"Central Station → Wood Street → St Mary Street → Custom House Street → Bute Terrace → Adam Street → Moira Terrace → Glossop Road → Newport Road → Four Elms Road → Broadway → Newport Road → Rover Way → Pengam Road → St Catherine's Park Trading Estate"},
+  {n:33, from:"Plymouth Arms", to:"Heathcock", path:"Crofft-Y-Genau Road → Cardiff Road → St Fagans Road → Fairwater Road → Cardiff Road"},
+  {n:34, from:"Techniquest", to:"TGI Friday (Newport Road)", path:"a) Stuart Street → New George Street → Bute Street → Bute Terrace → Adam Street → Moira Terrace → Glossop Road → Newport Road → Four Elms Road → Broadway → Newport Road\nb) Stuart Street → ... → Bute Street → Lloyd George Avenue → Hemingway Road → Central Link → Adam Street → Moira Terrace → Glossop Road → Newport Road"},
+  {n:35, from:"Principality Stadium", to:"Village Hotel", path:"Westgate Street → Castle Street → Duke Street → Kingsway → North Road → Merthyr Road → The Philog → Merthyr Road → Penlline Road → Park Road → Pendwyallt Road"},
+  {n:36, from:"A&E UHW", to:"Rumney Police Station", path:"a) Hospital grounds → Eastern Avenue → Southern Way → Newport Road\nb) King George V Drive → Allensbank Road → Wedal Road → Fairoak Road → Ty-Draw Road → Pen-Y-Lan Road → Colchester Avenue → Newport Road"},
+  {n:37, from:"Claude Pub", to:"Corporation Pub", path:"Albany Road → Richmond Road → Lowther Road → Salisbury Road → St Andrews Place → Park Place → Boulevard De Nantes → Kingsway → Duke Street → Castle Street → Cowbridge Road East"},
+  {n:38, from:"Welsh Assembly (Cardiff Bay)", to:"Howells School", path:"Pierhead Street → East Bute Street → Bute Place → James Street → Clarence Road → Corporation Road → Clare Road → Clare Street → Lower Cathedral Road → Cathedral Road → Penhill Road → Cardiff Road"},
+  {n:39, from:"Heron Marsh", to:"The Wynford Hotel", path:"Vaendre Close → Pascal Close → Cyprus Drive → Newport Road → Beresford Road → Broadway → Four Elms Road → Newport Road → Glossop Road → Moira Terrace → Adam Street → Bute Terrace → Custom House Street → St Mary Street → Wood Street → Tudor Street → Clare Street"},
+  {n:40, from:"Spire (BUPA) Hospital", to:"Windsor Quay", path:"Pentwyn Road → Eastern Avenue → Southern Way → Newport Road → Beresford Road → Broadway → Four Elms Road → Newport Road → Glossop Road → Moira Terrace → Adam Street → Bute Terrace → Bute Street → Callaghan Square → Tresillian Way → Penarth Road → Clive Street → Ferry Road → Windsor Quay"},
+  {n:41, from:"Tesco (Albany Road)", to:"Huntington Drive", path:"Albany Road → Wellfield Road → Pen-Y-Lan Road → Cyncoed Road → Llandeyrn Road → Eastern Avenue → Pentwyn interchange → Pentwyn Road → Croescadarn Road → Huntington Drive"},
+  {n:42, from:"Aldi (Pontprennau)", to:"Quarry Dale", path:"Dartington Drive → Glyn Coed Road → Circle Way East → Llanedeyrn Drive → Circle Way West → Llanedeyrn interchange → Southern Way → Newport Road → Rumney Hill → Ty-Mawr Avenue → Quarry Dale"},
+  {n:43, from:"Chapter Arts Centre", to:"Wales Millennium Centre", path:"a) Market Place → Market Road → Cowbridge Road East → Neville Street → Clare Street → Clare Road → Corporation Road → Clarence Road → James Street → Bute Place → The Flourish → Bute Place\nb) ...via Leckwith Road → Kitchener Road → Ninian Park Road → Tudor Street → Clare Road → ... → Bute Place"},
+  {n:44, from:"Castell Coch", to:"Welsh Folk Museum", path:"Castle Road → Mill Road → Merthyr Road → Coryton interchange → Pendwyallt Road → Park Road → Kelston Road → Heol Don → Station Road → Bridge Road → Bridge Street → Cardiff Road → Fairwater Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:45, from:"Coopers Carvery (Culverhouse)", to:"Stuart Street", path:"Cowbridge Road West → Culverhouse Cross roundabout → A4232 Ely Link Road → A4323 Grangetown Link Road → A4232 Butetown Link Road → turn before Butetown Tunnel → Stuart Street"},
+  {n:46, from:"County Hall", to:"Fidlas Road", path:"Hemingway Road → Central Link → Adam Street → Fitzalan Place → West Grove → Richmond Road → Mackintosh Place → Pen-Y-Wain Road → Shirley Road → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road"},
+  {n:47, from:"Maternity UHW", to:"Plas Gwyn Halls of Residence", path:"Hospital grounds → over Eastern Avenue → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → over Western Avenue → Cardiff Road → Llantrisant Road"},
+  {n:48, from:"Welsh Assembly (Cardiff Bay)", to:"Cardiff International Airport", path:"Pierhead Street → East Bute Street → Bute Place → Bute Street → New George Street → Stuart Street → A4232 Butetown Link Road → Cogan Spur → Barry Road A4055 → Cardiff Road → Barry Docks Link Road A4232 → Port Road → Cardiff Airport"},
+  {n:49, from:"Wauntreoda Road (The Philog)", to:"Rookwood Hospital", path:"Wauntreoda Road → The Philog → Merthyr Road → College Road → Gabalfa Avenue → Gabalfa Road → Bridge Road → Bridge Street → Cardiff Road → Fairwater Road"},
+  {n:50, from:"Pier Head Building", to:"Penarth Marina", path:"a) Harbour Drive → Britannia Quay → Bute Place → New George Street → Stuart Street → Butetown Link Road → Cogan Spur → Windsor Road → Marconi Avenue → Llwyn Passat\nb) ...→ Windsor Road → Penarth Portway → Terra Nova Way"},
+  {n:51, from:"Sloper Road", to:"Plymouth Arms", path:"Sloper Road → Broad Street → Sanatorium Road → Lansdowne Road → Cowbridge Road East → Western Avenue → Waungron Road → St Fagans Road → Cardiff Road → Crofft Y Genau Road"},
+  {n:52, from:"Sloper Road", to:"Cardiff Met Halls (Plas Gwyne)", path:"Sloper Road → Leckwith Road → Llandaff Road → Cardiff Road → Llantrisant Road"},
+  {n:53, from:"Cardiff Met Halls (Plas Gwyne)", to:"The Wenvoe Arms", path:"Llantrisant Road → Cardiff Road → Western Avenue → Cowbridge Road West → Port Road → Old Port Road"},
+  {n:54, from:"Channel View Leisure Centre", to:"Llandough Hospital", path:"Jim Driscoll Way → Avondale Road → Ferry Road → Cogan Spur → Barry Road → Penlan Road"},
+  {n:55, from:"Corporation Pub", to:"Cardiff Bay Police Station", path:"a) Cowbridge Road East → Leckwith Road → Kitchener Road → Ninian Park Road → Clare Road → Corporation Road → Clarence Road → James Street\nb) Cowbridge Road East → Neville Street → Clare Street → Clare Road → Corporation Road → Clarence Road → James Street"},
+  {n:56, from:"Pizza Hut (Ferry Road)", to:"Future Inn", path:"Ferry Road → Avondale Road → Clarence Bridge → James Street → Bute Place → Lloyd George Avenue → Hemingway Road → Red Dragon Centre"},
+  {n:57, from:"St David's Hotel", to:"Wales Millennium Centre", path:"Havana Street → Stuart Street → New George Street → Bute Street → Bute Place → The Flourish → Bute Place"},
+  {n:58, from:"Llys Tal-Y-Bont Road", to:"Colchester Avenue", path:"Llys Tal-Y-Bont Road → Parkfield Place → North Road → Crown Way → Whitchurch Road → Crwys Road → Monthermer Road → Tydfil Place → Ninian Road → Pen-Y-Lan Road → Colchester Avenue"},
+  {n:59, from:"Techniquest", to:"St Fagans Folk Museum", path:"Stuart Street → Adelaide Street → James Street → Clarence Road → Corporation Road → Clare Road → Tudor Street → Ninian Park Road → Kitchener Road → Atlas Road → Lansdowne Road → Cowbridge Road East → Western Avenue → Waungron Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:60, from:"Ibis Hotel", to:"Avondale Road", path:"Churchill Way → Bute Terrace → Bute Street → Callaghan Square → Tresillian Way → Tresillian Terrace → Dumballs Road → Clarence Road → Clarence Road Bridge → Avondale Road"},
+  {n:61, from:"Pier Head Building", to:"Llanishen Leisure Centre", path:"a) Harbour Drive → Britannia Quay → East Bute Street → Bute Street → Bute Terrace → Churchill Way → Guildford Street → Station Terrace → Dumfries Place → Stuttgarter Strasse → Park Place → Corbett Road → Cathays Terrace → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue\nb) Pierhead Street → Hemingway Road → Central Link → Adam Street → Fizalan Place → West Grove → Richmond Road → Mackintosh Place → Pen-Y-Wain Road → Shirley Road → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue"},
+  {n:62, from:"Cardiff City Hall", to:"Cardiff County Hall", path:"a) City Hall → Park Place → Stuttgarter Strasse → Dumfries Place → Station Terrace → Guildford Street → Churchill Way → Bute Terrace → Bute Street → Hemingway Road\nb) ...→ Dumfries Place → Newport Road → Fitzalan Place → Adam Street → Central Link Road → Hemingway Road\nc) ...→ Churchill Way → Adam Street → Central Link Road → Hemingway Road"},
+  {n:63, from:"Jurys Inn (Park Hotel)", to:"University Hospital of Wales", path:"Park Place → Corbett Road → Cathays Terrace → Whitchurch Road → Allensbank Road → King George V Drive"},
+  {n:64, from:"Heathwood Road / Maes-Y-Coed", to:"The Range", path:"a) Heathwood Road → Heath Halt Road → Lake Road North → Lake Road East → Ty-Draw Road → Pen-Y-Lan Road → Colchester Avenue → Newport Road\nb) Heathwood Road → Heath Park Avenue → Allensbank Road → Wedal Road → Lake Road West → Fairoak Road → Ty Draw Road → Pen-Y-Lan Road → Colchester Avenue → Newport Road"},
+  {n:65, from:"Jurys Inn (Park Hotel)", to:"Park Inn Hotel", path:"Park Place → over Boulevard De Nantes → Park Place → St Andrews Place → Salisbury Road → Lowther Road → Richmond Road → Albany Road → Wellfield Road → Pen-Y-Lan Road → Cyncoed Road → Llanedeyrn Road → Circle Way East"},
+  {n:66, from:"New House Country Hotel", to:"Cefn-Coed Road", path:"a) Thornhill Road → Caerphilly Road → Maes-Y-Coed Road → Heathwood Road → Heath Halt Road → Lake Road North → Lake Road East → Cefn-Coed Road\nb) Thornhill Road → Excalibur Drive → Heol Hir → Station Road → Fidlas Road → Llandennis Road → Lake Road East → Cefn-Coed Road\nc) Thornhill Road → Ty-Glas Road → Ty-Glas Avenue → Fidlas Road → Llandennis Road → Lake Road East → Cefn-Coed Road"},
+  {n:67, from:"Jurys Inn (Park Hotel)", to:"De Courceys Manor", path:"Park Place → Greyfriars Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → over Western Avenue → Cardiff Road → Llantrisant Road → Rhydlafar Drive → Church Road → Tyla Morris Avenue"},
+  {n:68, from:"Maes-Y-Coed Road", to:"Premier Travel Inn (Pentwyn)", path:"Maes-Y-Coed Road → Heathwood Road → Rhyd-Y-Penau Road → Cyncoed Road → Gwern-Rhuddi Road → Pentwyn Road"},
+  {n:69, from:"Central Station (rear)", to:"Copthorne Hotel", path:"a) Central Station → Penarth Road → St Mary Street → Wood Street → Tudor Street → Ninian Park Road → Kitchener Road → Atlas Road → Lansdowne Road → Cowbridge Road East → Cowbridge Road West → A48 → Copthorne Way\nb) ...→ Ninian Park Road → Leckwith Road → Ely Link Road → A48 → Copthorne Way"},
+  {n:70, from:"Central Station (front)", to:"Copthorne Hotel", path:"a) Wood Street → Tudor Street → Ninian Park Road → Kitchener Road → Atlas Road → Lansdowne Road → Cowbridge Road East → Cowbridge Road West → A48 → Copthorne Way\nb) ...→ Ninian Park Road → Leckwith Road → Ely link → A48 → Copthorne Way"},
+  {n:71, from:"Central Station (front)", to:"Llandough Hospital", path:"Central Station → Wood Street → Tudor Street → Clare Road → Penarth Road → Llandough Hill → Penlan Road"},
+  {n:72, from:"National Museum of Wales", to:"Welsh Folk Museum", path:"a) Gorsedd Gardens Road → Museum Avenue → City Hall Road → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Pencisely Road → Waungron Road → St Fagans Road → Cardiff Road → Castle Hill\nb) ...→ Cowbridge Road East → Western Avenue → Waungron Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:73, from:"Queens Vaults (Westgate Street)", to:"Llandough Hospital", path:"Westgate Street → Wood Street → Tudor Street → Clare Road → Penarth Road → Llandough Hill → Penlan Road"},
+  {n:74, from:"Victoria Park", to:"Cardiff Magistrates Court", path:"Cowbridge Road East → Castle Street → Duke Street → Kingsway → Boulevard De Nantes → Stuttgarter Strasse → Dumfries Place → Newport Road → Fitzalan Place → Fitzalan Road"},
+  {n:75, from:"Central Station (front)", to:"Premier Travel Inn, Pentwyn", path:"a) Wood Street → Havelock Street → Park Street → Westgate Street → Castle Street → Duke Street → Kingsway → Boulevard De Nantes → Park Place → St Andrews Place → Salisbury Road → Lowther Road → Richmond Road → Albany Road → Wellfield Road → Pen-Y-Lan Road → Cyncoed Road → Llanedeyrn Road → Eastern Avenue → Pentwyn Road\nb) Wood Street → St Mary Street → Custom House Street → Bute Terrace → Adam Street → Moira Terrace → Glossop Road → Newport Road → Four Elms Road → Broadway → Newport Road → Southern Way → Eastern Avenue → Pentwyn Road"},
+  {n:76, from:"Cardiff City Hall", to:"Howells School", path:"Gorsedd Gardens Road → Museum Avenue → City Hall Road → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road"},
+  {n:77, from:"The Deri Inn", to:"Penlline Road", path:"Heol-Y-Deri → Pantbach Road → Tyn-Y-Parc Road → over Manor Way → Tyn-Y-Parc Road → Old Church Road → Penlline Road"},
+  {n:78, from:"Greyfriars Road", to:"Park Inn Hotel", path:"Greyfriars Road → Park Place → St Andrews Place → Salisbury Road → Lowther Road → Richmond Road → Albany Road → Wellfield Road → Pen-Y-Lan Road → Llanedeyrn Road → Circle Way East"},
+  {n:79, from:"Three Elms", to:"Ibis Hotel (Cardiff Gate)", path:"a) Merthyr Road → The Philog → Birchgrove Road → Manor Way → Merthyr Road → North Road → Eastern Avenue → North Pentwyn Link → Malthouse Avenue\nb) ...→ Birchgrove Road → Heathwood Road → Rhyd-Y-Penau Road → Cyncoed Road → Gwern-Rhuddi Road → Pentwyn Road → Church Road → Capel Edeyrn → North Pentwyn Link → Malthouse Avenue"},
+  {n:80, from:"Jurys Inn (Park Hotel)", to:"Llandaff Cathedral", path:"Park Place → Greyfriars Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → High Street → Cathedral Green"},
+  {n:81, from:"Westgate Street", to:"Rookwood Hospital", path:"Westgate Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → over Western Avenue → Cardiff Road → Fairwater Road"},
+  {n:82, from:"Motorpoint Arena", to:"Ty-Glas Road", path:"a) Mary Ann Street → Bute Terrace → Churchill Way → Guildford Street → Station Terrace → Newport Road → West Grove → Richmond Road → Mackintosh Place → Pen-Y-Wain Road → Shirley Road → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue → Ty-Glas Road\nb) Mary Ann Street → Bute Terrace → Adam Street → Fitzalan Place → West Grove → Richmond Road → Mackintosh Place → Pen-Y-Wain Road → Shirley Road → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue → Ty-Glas Road"},
+  {n:83, from:"Cardiff City Hall", to:"Premier Travel Inn (Pentwyn)", path:"Gorsedd Gardens Road → Park Place → St Andrews Place → Salisbury Road → Lowther Road → Richmond Road → Albany Road → Wellfield Road → Pen-Y-Lan Road → Cyncoed Road → Llanedeyrn Road → Eastern Avenue → Pentwyn Road"},
+  {n:84, from:"Cardiff County Hall", to:"Mansion House", path:"Hemingway Road → Central Link → Adam Street → Fitzalan Place → West Grove → Richmond Road"},
+  {n:85, from:"Llanishen Police Station", to:"Whitchurch Golf Club", path:"a) Station Road → Ty-Glas Road → Thornhill Road → Heol Llanishen Fach → Heol-Y-Deri → Rhiwbina Hill → Pantmawr Road\nb) Station Road → Ty-Glas Road → Beulah Road → Heol-Y-Deri → Rhiwbina Hill → Pantmawr Road"},
+  {n:86, from:"The Church Inn", to:"Manor Parc Hotel", path:"a) Station Road → Heol Hir → Excalibur Drive → Thornhill Road\nb) Station Road → Ty-Glas Road → Thornhill Road"},
+  {n:87, from:"Tesco (Western Avenue)", to:"Rhyd-Y-Penau Road", path:"Excelsior Drive → Western Avenue → North Road → Caerphilly Road → Heathwood Road → Rhyd-Y-Penau Road"},
+  {n:88, from:"The Philog", to:"The Beverley (Cathedral Road)", path:"The Philog → Birchgrove Road → North Road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → Penhill Road → Cathedral Road"},
+  {n:89, from:"The College Tavern / North Star", to:"Colchester Avenue", path:"North Road → Whitchurch Road → Banastre Avenue → Clodien Avenue → Allensbank Road → Wedal Road → Fairoak Road → Ty-Draw Road → Pen-Y-Lan Road → Colchester Avenue"},
+  {n:90, from:"Central Station (front)", to:"Cefn Onn Park", path:"Central Station → Wood Street → Scott Road → Park Street → Westgate Street → Castle Street → Duke Street → Kingsway → North Road → Caerphilly Road → Thornhill Road → Excalibur Drive → Cherry Orchard Road"},
+  {n:91, from:"Cardiff Coroners Court", to:"Llandaff Cathedral", path:"King Edward VII Avenue → City Hall Road → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → cross over Western Avenue → Cardiff Road → High Street → Cathedral Green"},
+  {n:92, from:"University Hospital of Wales", to:"Llandough Hospital", path:"a) King George V Drive (West) → Rhydhelig Avenue → Caerphilly Road → North Road → Kingsway → Duke Street → Castle Street → Westgate Street → Wood Street → Tudor Street → Clare Road → Penarth Road → Llandough Hill → Penlan Road\nb) ...→ Cowbridge Road East → Lower Cathedral Road → Clare Street → Clare Road → Penarth Road → Llandough Hill → Penlan Road"},
+  {n:93, from:"Holiday Inn Express (Cardiff Bay)", to:"Penarth Marina", path:"Schooner Way → Hemingway Road → The Flourish → Bute Place → New George Street → Stuart Street → Butetown link → Cogan Spur → Windsor Road → Terra Nova Way → Penarth Portway"},
+  {n:94, from:"The Royal Oak (Merthyr Road)", to:"The Halfway (Cathedral Road)", path:"a) Merthyr Road → College Road → Gabalfa Road → Gabalfa Avenue → Bridge Road → Bridge Street → Cardiff Road → Penhill Road → Cathedral Road\nb) ...via The Philog → Birchgrove Road → Manor Way → Merthyr Road → North Road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → Penhill Road → Cathedral Road"},
+  {n:95, from:"Birchgrove Pub", to:"The Range", path:"Birchgrove Road → Caerphilly Road → Gabalfa interchange → Eastern Avenue → Llanedeyrn interchange → Southern Way → Newport Road"},
+  {n:96, from:"The Plough", to:"De Courceys Manor", path:"Old Church Road / Merthyr Road → Church Road → Heol Don → Station Road → Bridge Road → Bridge Street → Llantrisant Road → Rhydlafar Drive → Church Road → Tyla Morris Avenue"},
+  {n:97, from:"City Hall", to:"East Gate Business Park", path:"Gorsedd Gardens Road → Park Place → Stuttgarter Strasse → Dumfries Place → Newport Road → Rover Way → Lamby Way → Wentloog Avenue"},
+  {n:98, from:"Maltsters Pub (Whitchurch)", to:"Rookwood Hospital", path:"Merthyr Road → College Road → Gabalfa Avenue → Gabalfa Road → Bridge Road → Bridge Street → Cardiff Road → Fairwater Road"},
+  {n:99, from:"India Gate Restaurant", to:"Travel Lodge (Llanederyn)", path:"Penlline Road → Old Church Road → Tyn-Y-Parc Road → over Manor Way → Tyn-Y-Parc Road → Ty-Wern Road → Maes-Y-Coed Road → Heathwood Road → Heath Halt Road → Lake Road North → Celyn Avenue → Cyncoed Road → Llanedeyrn Road → Circle Way East"},
+  {n:100, from:"UHW", to:"Wilson Road Surgery", path:"UHW grounds → slip road to Gabalfa interchange → Western Avenue → Cowbridge Road West → Wilson Road"},
+  {n:101, from:"Nine Giants Pub", to:"Ty Mawr Pub → The Black Griffin", path:"Heol Llanishen Fach → Thornhill Road → Excalibur Drive → Cherry Orchard Road → Graig Road → Ty-Mawr Pub → Llwyn-Y-Pia Road → Heol-Y-Delyn → Church Road"},
+  {n:102, from:"New House Country Hotel", to:"India Gate Restaurant", path:"a) Thornhill Road → Caerphilly Road → Ty-Wern Road → Tyn-Y-Parc Road → Old Church Road → Penlline Road\nb) Thornhill Road → Caerphilly Road → Beulah Road → Pantbach Road → Tyn-Y-Parc Road → Old Church Road → Penlline Road"},
+  {n:103, from:"Yapps Garages", to:"India Gate Restaurant", path:"a) Fidlas Road → Ty-Glas Avenue → Ty-Glas Road → Caerphilly Road → Ty-Wern Road → Tyn-Y-Parc Road → cross over Manor Way → Old Church Road → Penlline Road\nb) ...via Beulah Road → Pantbach Road → Tyn-Y-Parc Road → ..."},
+  {n:104, from:"Llanishen Leisure Centre", to:"National Sports Centre", path:"a) Ty-Glas Avenue → Ty-Glas Road → Caerphilly Road → Gabalfa flyover → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Sophia Close\nb) ...→ Caerphilly Road → North Road → Western Avenue → Mill Lane → Cardiff Road → Penhill Road → Cathedral Road → Sophia Close"},
+  {n:105, from:"Miller & Carter (Thornhill Road)", to:"Cefn-Coed Road", path:"a) Thornhill Road → Ty-Glas Road → Ty-Glas Avenue → Fidlas Road → Llandennis Road → Lake Road East → Cefn-Coed Road\nb) Thornhill Road → Caerphilly Road → Maes-Y-Coed Road → Heathwood Road → Heath Halt Road → Lake Road North → Lake Road East → Cefn-Coed Road"},
+  {n:106, from:"Yapps Garages", to:"Whitchurch Golf Club → Village Hotel", path:"Fidlas Road → Ty-Glas Avenue → Ty-Glas Road → Thornhill Road → Heol Llanishen Fach (OR Beulah Road) → Heol-Y-Deri → Rhiwbina Hill → Pantmawr Road → Whitchurch Golf Club → Pantmawr Road → Manor Way → Pantmawr Road → Pendwyallt Road"},
+  {n:107, from:"Crown Court / Law Court", to:"County Hall", path:"a) King Edward VII Avenue → City Hall Road → Museum Avenue → Gorsedd Gardens Road → Park Place → Stuttgarter Strasse → Dumfries Place → Newport Road → Fitzalan Place → Adam Street → Central Link → Hemingway Road\nb) ...→ Dumfries Place → Station Terrace → Guildford Street → Churchill Way → Bute Terrace → Bute Street → Hemingway Road\nc) ...→ Churchill Way → Adam Street → Central link → Hemingway Road"},
+  {n:108, from:"The Church Inn", to:"Welsh Folk Museum", path:"a) Ty-Glas Road → Beulah Road → Pantbach Road → Tyn-Y-Parc Road → cross over Manor Way → Old Church Road → Church Road → Heol Don → Station Road → Bridge Road → Bridge Street → Cardiff Road → Fairwater Road → St Fagans Road → Cardiff Road → Castle Hill\nb) Ty-Glas Road → Caerphilly Road OR Ty-Wern Road → Tyn-Y-Parc Road → ..."},
+  {n:109, from:"Newhouse Country Hotel", to:"Beverly Hotel (Cathedral Road)", path:"Thornhill Road → Caerphilly Road → North Road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → Penhill Road → Cathedral Road"},
+  {n:110, from:"Llanishen Leisure Centre", to:"Cardiff Met Halls (Plas Gwyne)", path:"Ty-Glas Avenue → Ty-Glas Road → Caerphilly Road → Ty-Wern Road → Tyn-Y-Parc Road → Old Church Road → Church Road → Station Road → Bridge Road → Bridge Street → Llantrisant Road"},
+  {n:111, from:"Ton-Yr-Ywen Primary (Maes-Y-Coed Road)", to:"McDonalds (Newport Road)", path:"Maes-Y-Coed Road → Heathwood Road → Heath Park Avenue → Allensbank Road → Wedal Road → Fairoak Road → Ty-Draw Road → Pen-Y-Lan Road → Colchester Avenue → Newport Road"},
+  {n:112, from:"Black Griffin Pub", to:"Royal Oak Pub", path:"Church Road → Lisvane Road → Station Road → Fidlas Road → Llandennis Road → Lake Road West → Fairoak Road → Ninian Road → Marlborough Road → Albany Road → Newport Road → Beresford Road"},
+  {n:113, from:"Castell Coch", to:"Welsh Folk Museum", path:"Castle Road → Mill Road → Merthyr Road → Coryton interchange → Pendwyallt Road → Park Road → Kelston Road → Heol Don → Station Road → Bridge Road → Bridge Street → Cardiff Road → Fairwater Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:114, from:"Village Hotel and Leisure Park", to:"The Heathcock", path:"Pendwyallt Road → Park Road → Kelston Road → Heol Don → Station Road → Bridge Road → Bridge Street"},
+  {n:115, from:"Cardiff Central (front)", to:"Llandough Hospital", path:"Central Station → Wood Street → Tudor Street → Clare Road → Penarth Road → Llandough Hill → Penlan Hill"},
+  {n:116, from:"Vue Cinema", to:"Copthorne Hotel", path:"a) Wood Street → Tudor Street → Ninian Park Road → Leckwith Road → Ely link Road → A48 → Copthorne Way\nb) ...→ Kitchener Road → Atlas Road → Lansdowne Road → Cowbridge Road East → Cowbridge Road West → A48 → Copthorne Way"},
+  {n:117, from:"Cardiff City Hall", to:"Llandaff Cathedral", path:"City Hall → Gorsedd Gardens Road → Museum Avenue → City Hall Road → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road (cross over Western Avenue) → High Street → Cathedral Green"},
+  {n:118, from:"Motorpoint Arena", to:"Channel View Leisure Centre", path:"Mary Ann Street → Bute Terrace → Bute Street → Callaghan Square → Tresillian Way → Tresillian Terrace → Dumballs Road → Clarence Road → Avondale Road → Jim Driscoll Way"},
+  {n:119, from:"Park Inn (city centre)", to:"Tesco St Mellons (via Ty-Mawr)", path:"Mary Ann Street → Bute Terrace → Adam Street → Moira Terrace → Glossop Road → Newport Road → Ty-Mawr Road → Quarry Dale → New Road → Wentloog Road → Greenway Road → Llaneirwg Way → Willowbrook Drive → Crickhowell Road"},
+  {n:120, from:"Cineworld", to:"Senedd Building", path:"a) Mary Ann Street → Bute Terrace → Bute Street → Herbert Street → Lloyd George Avenue → The Flourish → East Bute Street → Britannia Quay → Harbour Drive\nb) Mary Ann Street → Bute Terrace → Adam Street → Central Link → Hemingway Road → Pierhead Street → Britannia Quay → Harbour Drive"},
+  {n:121, from:"Pierhead Building", to:"Llanishen Police Station", path:"Britannia Quay → Harbour Drive → Pierhead Street → Hemingway Road → Central Link → Adam Street → Fitzalan Place → West Grove → Richmond Road → Mackintosh Place → Pen-Y-Wain Road → Shirley Road → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Station Road"},
+  {n:122, from:"Atradius Building", to:"Penarth Marina", path:"Harbour Drive → Britannia Quay → East Bute Street → Bute Place → Bute Street → New George Street → Stuart Street → Butetown link → Ferry Road interchange → Cogan Spur → Windsor Road → Terra Nova Way"},
+  {n:123, from:"Cardiff County Hall", to:"Llandaff Cathedral", path:"a) Hemingway Road → Lloyd George Avenue → Herbert Street → Callaghan Square → St Mary Street → Wood Street → Tudor Road → Clare Street → Lower Cathedral Road → Cathedral Road → Penhill Road → Cardiff Road → High Street → Cathedral Green\nb) ...via James Street → Clarence Road → Corporation Road → Clare Road → Clare Street → ...\nc) ...via Penarth Road → Taff Mead Embankment → Pendyris Street → Clare Road → ..."},
+  {n:124, from:"Sandringham Hotel", to:"Adam Street", path:"St Mary Street → Golate Street → Westgate Street → Wood Street → St Mary Street → Custom House Street → Bute Terrace → Adam Street"},
+  {n:125, from:"Rainbow Casino (Gala)", to:"Llanishen Leisure Centre", path:"a) Mary Ann Street → Adam Street → Fitzalan Place → West Grove → Richmond Road → Mackintosh Place → Pen-Y-Waun Road → Shirley Road → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue\nb) Mary Ann Street → David Street → Bridge Street → Guildford Street → Station Terrace → Dumfries Place → Stuttgarter Strasse → Park Place → Corbett Road → Cathays Terrace → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue\nc) ...→ Station Terrace → Newport Road → West Grove → Richmond Road → Mackintosh Place → ..."},
+  {n:126, from:"National Assembly", to:"Welsh Folk Museum", path:"a) King Edward VII Avenue → Corbett Road → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Cathedral Road → Penhill Road → Pencisely Road → Waungron Road → cross over Western Avenue → St Fagans Road → Cardiff Road → Castle Hill\nb) ...→ North Road → Western Avenue → Waungron Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:127, from:"Cardiff County Club (Westgate Street)", to:"De Courceys Manor", path:"Westgate Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → cross over Western Avenue → Cardiff Road → Llantrisant Road → straight over 3 roundabouts → Rhydlafar Drive → Church Road → Tyla Morris Avenue"},
+  {n:128, from:"Stadium Plaza (Millennium Plaza)", to:"County Hall", path:"a) Wood Street → St Mary Street → Callaghan Square → Bute Street → Hemingway Road → Lloyd George Avenue → Hemingway Road\nb) ...→ Callaghan Square → Herbert Street → Lloyd George Avenue → Hemingway Road"},
+  {n:129, from:"Central Square", to:"Cardiff Golf Club", path:"Wood Street → Scott Road OR Havelock Street → Park Street → Westgate Street → Castle Street → Duke Street → Kingsway → North Road → Corbett Road → Cathays Terrace → Fairoak Road → Lake Road West → Cefn-Coed Road → Cyncoed Road → Westminster Crescent"},
+  {n:130, from:"Cardiff International Pool & Spa", to:"Llanishen Leisure Centre", path:"Empire Way → Olympian Drive → International Drive → Ferry Road → Clive Street → Penarth Road → Clare Road → Clare Street → Lower Cathedral Road → Cowbridge Road East → Castle Street → Duke Street → Kingsway → North Road → Caerphilly Road → Ty-Glas Road → Ty-Glas Avenue"},
+  {n:131, from:"Channel View Leisure Centre", to:"TGI Fridays", path:"a) Jim Driscoll Way → Avondale Road → Corporation Road → Taff Terrace → Taff Embankment → Penarth Road → Tresillian Way → Callaghan Square → Bute Street → Bute Terrace → Adam Street → Fitzalan Place OR Moira Terrace → Glossop Road → Newport Road\nb) ...→ Avondale Road → Clarence Road bridge → James Street → Dumballs Road → Tresillian Terrace → Callaghan Square → ..."},
+  {n:132, from:"St Davids Hotel", to:"Welsh Folk Museum", path:"Havannah Street → Stuart Street → Adelaide Street → James Street → Clarence Road → Corporation Road → Clare Road → Tudor Street → Ninian Park Road → Kitchener Road → Atlas Road → Lansdowne Road → Cowbridge Road East → Western Avenue → Waungron Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:133, from:"Welsh Assembly", to:"Welsh Folk Museum", path:"Pierhead Street → East Bute Street → Bute Place → James Street → Clarence Road → Corporation Road → Clare Road → Tudor Street → Ninian Park Road → Kitchener Road → Atlas Road → Lansdowne Road → Cowbridge Road → Cowbridge Road East → Western Avenue → Waungron Road → St Fagans Road → Cardiff Road → Castle Hill"},
+  {n:134, from:"Chapter Arts Centre", to:"Sherman Theatre", path:"Market Place → Market Road → Cowbridge Road East → Castle Street → Duke Street → Kingsway → Boulevard de Nantes → Park Place → St Andrew's Place → Salisbury Road → Senghennydd Road"},
+  {n:135, from:"Chapter Arts Centre", to:"Llanishen Leisure", path:"Market Place → Market Road → Rectory Road → Romilly Road → Llandaff Road → Cardiff Road → Western Avenue → North Road → Caerphilly Road → Ty-Glas Road → Ty-Glas Avenue"},
+  {n:136, from:"Chapter Arts Centre", to:"Cardiff Met Halls (Plas Gwyne)", path:"Market Place → Market Road → Rectory Road → Romilly Road → Llandaff Road → Cardiff Road → cross over Western Avenue → Cardiff Road → Llantrisant Road"},
+  {n:137, from:"National Museum of Wales", to:"Techniquest", path:"Gorsedd Gardens Road → Park Place → Stuttgarter Strasse → Dumfries Place → Station Terrace → Guildford Crescent → Churchill Way → Bute Terrace → Bute Street → Herbert Street → Lloyd George Avenue → Bute Place → Bute Street → New George Street → Stuart Street"},
+  {n:138, from:"Cardiff City FC (Main Entrance)", to:"Cardiff County Hall", path:"a) Leckwith Road → Sloper Road → Penarth Road → Clive Street → Ferry Road → Avondale Road → Clarence Road → James Street → Bute Street → Hemingway Road → Lloyd George Avenue → Hemingway Road\nb) ...→ Corporation Road → Clarence Road → James Street → Bute Street → Hemingway Road\nc/d) ...via Bute Place (The Flourish) → Lloyd George Avenue → Hemingway Road"},
+  {n:139, from:"St David's Hospital", to:"Magistrates Court", path:"a) Cowbridge Road East → Castle Street → Duke Street → Kingsway → Boulevard De Nantes → Stuttgarter Strasse → Dumfries Place → Newport Road → Fitzalan Place → Fitzalan Road\nb) Cowbridge Road East → Neville Street → Clare Street → Tudor Street → Wood Street → St Mary Street → Custom House Street → Adam Street → Moira Terrace → Fitzalan Road"},
+  {n:140, from:"Admiral Napier Pub", to:"Travel Lodge (Llanederyn)", path:"Cowbridge Road East → Llandaff Road → Cardiff Road → Western Avenue → Eastern Avenue → Llanedeyrn/Southern Way intersection → Circle Way East → The Travel Lodge"},
+  {n:141, from:"Lloyds TSB (Cowbridge Road East)", to:"Cardiff Central Fire Station (Adam Street)", path:"a) Cowbridge Road East → Neville Street → Despenser Street → Fitzhamon Embankment → Tudor Street → Wood Street → Custom House Street → Bute Terrace → Adam Street → Windsor Road → Davies Street\nb) ...→ Clare Street → Tudor Street → Wood Street → Custom House Street → Bute Terrace → Adam Street → Windsor Road → Davies Street"},
+  {n:142, from:"The Fairwater Pub", to:"The Three Elms", path:"a) Cartwright Lane → cross over St Fagans Road → Fairwater Road → Cardiff Road → Bridge Road → Gabalfa Road → Gabalfa Avenue → College Road → Merthyr Road\nb) Cartwright Lane → St Fagans Road → Waungron Road → Western Avenue → North Road → Merthyr Road → The Philog → Merthyr Road"},
+  {n:143, from:"Copthorne Hotel (Culverhouse Cross)", to:"Penarth Marina", path:"Copthorne Way → A48 → Ely Link road → Grangetown Link road → Ferry Road interchange → Cogan Spur → Windsor Road → Terra Nova Way"},
+  {n:144, from:"Spire Hospital (BUPA)", to:"Windsor Quay", path:"Croescadarn Road → Pentwyn Road → Eastern Avenue → Southern Way → Newport Road (OR Broadway → Four Elms Road) → Glossop Road → Moira Terrace → Adam Street → Bute Terrace → Bute Street → Callaghan Square → Tresillian Way → Penarth Road → Clive Street → Ferry Road → Windsor Quay"},
+  {n:145, from:"Splott Road", to:"Lansdowne Hotel & Pub", path:"Splott Road → Pearl Street → Tin Street → Constellation Street → Moira Place → Moira Terrace → Adam Street → Bute Terrace → Custom House Street (OR Bute Street → Callaghan Square) → St Mary Street → Wood Street → Tudor Street → Ninian Park Road → Kitchener Road → Atlas Road → Lansdowne Road"},
+  {n:146, from:"Mount Pleasant Avenue", to:"The Philog", path:"a) Mount Pleasant Avenue → Newport Road → Albany Road → Marlborough Road (OR Colchester Avenue) → Pen-Y-Lan Road → Ninian Road → Wedal Road → Allensbank Road → Clodien Avenue → Banastre Avenue → Whitchurch Road → North Road flyover → Merthyr Road → The Philog\nb) Mount Pleasant Avenue → Newport Road → Southern Way → Eastern Avenue → North Road flyover → Merthyr Road → The Philog"},
+  {n:147, from:"South Park Road", to:"IKEA", path:"South Park Road → Splott Road → Walker Road → East Tyndall Street → Magic roundabout → Tyndall Street → Herbert Street → Callaghan Square → Tresillian Way → Tresillian Terrace → Dumballs Road → Clarence Road → Avondale Road → Ferry Road"},
+  {n:148, from:"Park Plaza Hotel", to:"Cardiff Metropolitan University (Cyncoed/UWIC)", path:"Park Plaza Hotel → Greyfriars Road → Park Place → over Boulevard De Nantes → Corbett Road → Cathays Terrace → Fairoak Road → Lake Road East → Cefn-Coed Road → Cyncoed Road"},
+  {n:149, from:"Juboraj Restaurant", to:"Deri Inn", path:"Lake Road West → Fairoak Road → Wedal Road → Allensbank Road → Clodien Avenue → Banastre Avenue → Whitchurch Road → Gabalfa interchange → North Road → Caerphilly Road → Birchgrove Road → Pantbach Road → Heol-Y-Deri"},
+  {n:150, from:"Splott Road", to:"Radyr Tennis Centre", path:"Splott Road → Pearl Street → Tin Street → Constellation Street → Moira Place → Moira Terrace → Adam Street → Bute Terrace → Custom House Street → St Mary Street → Wood Street → Scott Road → Park Street → Westgate Street → Cowbridge Road East → Cathedral Road → Penhill Road → Cardiff Road → Bridge Street → Llantrisant Road → Heol Isaf"},
+  {n:151, from:"Poachers Arms (Star Pub, St Mellons)", to:"Heathcock Pub", path:"Newport Road → Southern Way → Eastern Avenue → Western Avenue → Mill Lane → Cardiff Road → over Western Avenue → Bridge Street"},
+  {n:152, from:"Maelfa Shopping Centre", to:"Ty-Glas Avenue", path:"Llanedeyrn Drive → Circle Way West → Glyn Coed Road → Hollybush Road → Cyncoed Road → Dan-Y-Coed Road → Rhyd-Y-Penau Road → Fidlas Road → Ty-Glas Avenue"},
+  {n:153, from:"The Pear Tree", to:"Heol-Y-Deri", path:"Wellfield Road → Ninian Road → Fairoak Road → Wedal Road → Allensbank Road → Clodien Avenue → Banastre Avenue → Whitchurch Road → North Road → Caerphilly Road → Birchgrove Road → Pantbach Road → Heol-Y-Deri"},
+  {n:154, from:"Poachers Arms (Star Pub, St Mellons)", to:"Ty-Glas Avenue", path:"Church Lane → Newport Road → Colchester Avenue → Pen-Y-Lan Road → Ty-Draw Road → Lake Road East → Llandennis Road → Fidlas Road → Ty-Glas Avenue"},
+  {n:155, from:"Heronmarsh Pub", to:"Howells School", path:"Vaendre Close → Pascal Close → Cypress Drive → Eastern Avenue → Western Avenue → Mill Lane → Cardiff Road"},
+  {n:156, from:"Canada Lodge", to:"Lewis Arms (Pentyrch)", path:"Heol Pant-Y-Gored → Bronwyn → Temperance Road → High Corner → Heol Goch"},
+  {n:157, from:"Lewis Arms (Pentyrch)", to:"Cardiff Central", path:"Heol Goch → Main Road → Ynys Bridge → A470 → Northern Avenue → Manor Way → Merthyr Road → North Road → Kingsway → Duke Street → Castle Street → Westgate Street → Wood Street → Central Square"},
+  {n:158, from:"Royal Jarvis Hotel", to:"Llandough Hospital", path:"a) St Mary Street → Guildhall Place → Westgate Street → Wood Street → Tudor Street → Clare Road → Penarth Road → Llandough Hill → Penlan Road\nb) rear entrance on Westgate Street → Wood Street → Tudor Street → Clare Road → Penarth Road → Llandough Hill → Penlan Road"},
+  {n:159, from:"The Hilton Hotel", to:"Llanishen Leisure Centre", path:"a) Greyfriars Road → Park Place → Corbett Road → Cathays Terrace → Fairoak Road → Lake Road West → Llandennis Road → Fidlas Road → Ty-Glas Avenue\nb) Greyfriars Road → Kingsway → North Road → Gabalfa flyover → Caerphilly Road → Ty-Glas Road → Ty-Glas Avenue"},
+  {n:160, from:"Birchgrove", to:"Premier Travel Lodge (Pentwyn)", path:"Birchgrove Road → Heathwood Road → Rhyd-Y-Penau Road → Cyncoed Road → Gwern-Rhuddi Road → Pentwyn Road"},
+  {n:161, from:"Cardiff Bus Depot (Sloper Road)", to:"County Hall", path:"a) Sloper Road → Penarth Road → Clive Street → Ferry Road → Avondale Road → Clarence Road → James Street → Bute Street → Hemingway Road → Lloyd George Avenue → Hemingway Road\nb) Sloper Road → Penarth Road → Corporation Road → Clarence Road → James Street → Bute Place (The Flourish) → Lloyd George Avenue → Hemingway Road\nc/d) various other alternatives"},
+  {n:162, from:"City Hall", to:"Stuart Street", path:"a) Gorsedd Gardens Road → Park Place → Stuttgarter Strasse → Dumfries Place → Station Terrace → Guildford Street → Churchill Way → Bute Terrace → Bute Street → Hemingway Road → Lloyd George Avenue → Bute Place → Bute Street → New George Street → Stuart Street\nb) ...via Herbert Street → Lloyd George Avenue → The Flourish → Bute Place → Bute Street → New George Street → Stuart Street"},
+  {n:163, from:"Llanishen Leisure Centre", to:"Cefn-Coed Road", path:"Ty-Glas Avenue → Fidlas Road → Llandennis Road → Lake Road East → Cefn-Coed Road"},
+  {n:164, from:"Motorpoint Arena", to:"Greenway Road", path:"a) Mary Ann Street → Bute Terrace → Adam Street → Moira Terrace → Glossop Road → Newport Road → Ty-Mawr Road → Quarry Dale → New Road → Wentloog Road → Greenway Road\nb) ...→ Newport Road → Rover Way → Lamby Way → Mardy Road → New Road → over Wentloog Road → Greenway Road"},
+  {n:165, from:"Sloper Road", to:"Copthorne Hotel", path:"a) Sloper Road → Leckwith Road → Leckwith interchange → Ely Link Road → Culverhouse Cross → A48 → Copthorne Way\nb) Sloper Road → Broad Street → Sanatorium Road → Lansdowne Road → Cowbridge Road East → Cowbridge Road West → A48 → Copthorne Way"},
+  {n:166, from:"Splott Road", to:"Atlas Road", path:"a) Splott Road → Pearl Street → Tin Street → Constellation Street → Meteor Street → Glossop Road → Newport Road → Dumfries Place → Stuttgarter Strasse → Boulevard De Nantes → North Road → Kingsway → Duke Street → Castle Street → Cowbridge Road East → Wellington Street → Atlas Road\nb) ...→ Moira Place → Moira Terrace → Fitzalan Place → Newport Road → ..."},
+  {n:167, from:"The Philog", to:"The Halfway Pub (Cathedral Road)", path:"The Philog → Birchgrove Road → Northern Avenue → Merthyr Road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → Penhill Road → Cathedral Road"},
+  {n:168, from:"Yapps Garage (Fidlas Road)", to:"Manor Parc Hotel", path:"Fidlas Road → Station Road → Ty-Glas Road → Thornhill Road"},
+  {n:169, from:"City Hall", to:"Lamby Way Waste Centre", path:"a) Gorsedd Gardens Road → Park Place → Stuttgarter Strasse → Dumfries Place → Newport Road → Rover Way → mini roundabout 1st exit → main roundabout 2nd exit → Lamby Way\nb) ...→ Four Elms Road → Broadway → Newport Road → Rover Way → ..."},
+  {n:170, from:"Cardiff City Hall", to:"East Gate Business Park (Lamby Way)", path:"City Hall → Gorsedd Gardens Road → Park Place → Stuttgarter Strasse → Dumfries Place → Newport Road → Rover Way → Lamby Way"},
+  {n:171, from:"Pryzm (Oceanna)", to:"Heath Hospital", path:"Park Place → Boulevard De Nantes → Park Place → Corbett Road → Cathays Terrace → Whitchurch Road → Allensbank Road → King George V Drive"},
+  {n:172, from:"Multi-storey Carpark UHW", to:"Cardiff Met Halls (Plas Gwyne)", path:"Eastern Avenue slip road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → over Western Avenue → Cardiff Road → Llantrisant Road"},
+  {n:173, from:"Main concourse UHW", to:"Rookwood Hospital", path:"Eastern Avenue slip road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → over Western Avenue → Cardiff Road → Fairwater Road"},
+  {n:174, from:"Heol Llanishen Fach", to:"Ty Mawr Arms", path:"a) Heol Llanishen Fach → Thornhill Road → Templeton Avenue → Heol Hir → Station Road → Lisvane Road → Mill Road → Graig Road\nb) Heol Llanishen Fach → Thornhill Road → Excalibur Drive → Cherry Orchard Road → Graig Road"},
+  {n:175, from:"City Hall", to:"Cardiff Metropolitan University (Cyncoed/UWIC)", path:"Gorsedd Gardens Road → Park Place → Corbett Road → Cathays Terrace → Fairoak Road → Lake Road East → Cefn-Coed Road → Cyncoed Road"},
+  {n:176, from:"North Road Medical Practice", to:"Colchester Avenue", path:"North Road Medical Practice → Crown Way → Whitchurch Road → Crwys Road → Monthermer Road → Tydfil Place → Ninian Road → Pen-Y-Lan Road → Colchester Avenue"},
+  {n:177, from:"Newhouse Country Hotel", to:"National Sports Centre", path:"Thornhill Road → Caerphilly Road → North Road → Gabalfa interchange → Western Avenue → Mill Lane → Cardiff Road → Penhill Road → Cathedral Road → Sophia Close"}
+];
+
+// ============ FLASHCARD DATA ============
+
+const flashcardData = {
+  licensing: [
+    {q:"Who is responsible for the vehicle being licensed, roadworthy and carrying all required items?", a:"The DRIVER"},
+    {q:"What do you do with lost property found in your taxi?", a:"Try to find owner within 48 hours (notify your company). Then hand to local police station and get a reference number, which must also be passed to your company."},
+    {q:"What should you do when arriving at an official taxi rank?", a:"If empty: go to the front and remain with vehicle until you get a fare. If others there: join the end of the rank. If full: proceed to another available rank."},
+    {q:"What safety equipment must you carry by Cardiff City Bye Law?", a:"First Aid Kit AND a Fire Extinguisher (check licensing office for correct specification)"},
+    {q:"What route should a driver take on any journey?", a:"The SHORTEST and most DIRECT route, unless directed otherwise by the customer"},
+    {q:"Where must the tariff card be displayed in a Hackney Carriage?", a:"In FULL VIEW of the customer so it can be easily read"},
+    {q:"Can a Hackney Carriage be used as Private Hire?", a:"YES — but NOT the other way round"},
+    {q:"What is the colour of a taxi in Cardiff?", a:"BLACK body with a WHITE bonnet — unless it's a London Black Cab (all black, or with advertising)"},
+    {q:"What are the colours of Hackney and Private Hire licence plates?", a:"Hackneys = WHITE | Private Hire = YELLOW"},
+    {q:"Where must your driver ID badge be displayed?", a:"On your PERSON at all times when on duty — on your lapel or lanyard around your neck. NEVER hanging from rear view mirror."},
+    {q:"Where must your Window ID be displayed?", a:"In your WINDSCREEN next to your licence, in full view of the public"},
+    {q:"What is the main difference between Hackney Carriages and Private Hire?", a:"Hackney = can PLY FOR HIRE on the street. Private Hire = pre-booked calls ONLY through the company."},
+    {q:"What is the legal minimum tread depth for any car?", a:"1.6 mm"},
+    {q:"How must a Private Hire charge a customer without a meter?", a:"Through the company tariff OR by mileage"},
+    {q:"Who can request to see your licence or inspect your vehicle at any time?", a:"Police Officer, Licensing Officer, or a DVSA Officer (Driver Vehicle Standards Agency)"},
+    {q:"What do you do if you lose your licence plate or badge?", a:"Report the loss to the Licensing Office as soon as possible"},
+    {q:"How many passengers can be carried in a Hackney/Private Hire?", a:"4 in normal saloon, 5/6 in London cab FX4, 7 in Eurocab. Must have minimum 4 doors. Maximum 8 persons."},
+    {q:"What fare can be charged beyond the city limits?", a:"Either the metered fare OR by mutual agreement BEFORE the start of the journey"},
+    {q:"What is a STOP NOTICE?", a:"The vehicle CANNOT be used until ALL faults have been rectified and the Council or their representative has checked it"},
+    {q:"What must you do if your vehicle is damaged in an accident?", a:"Notify the Council within 72 HOURS"},
+    {q:"When can you remove your licence plate and still work?", a:"When hired for WEDDINGS or FUNERALS"},
+    {q:"What is the law regarding carrying guide dogs?", a:"You MUST carry all assistance dogs: Guide dog for blind (yellow jacket), deaf (burgundy jacket), diabetics (red jacket). You are NOT obliged to carry pets."},
+    {q:"How can you avoid carrying a dog?", a:"Obtain a Medical Exemption Certificate from your GP and present to the Licensing Office"},
+    {q:"When working within the city boundary, what fare can you charge?", a:"METERED FARE or LESS only"},
+    {q:"What items are issued to drivers by the Council?", a:"Personal ID badge, Window ID card, No Smoking signs, Licence plate (secured with a returnable deposit)"},
+    {q:"For what reasons can the Council refuse to issue a licence?", a:"Criminal record, ill health (failing a medical), false information on application, failure to pass knowledge test, failure to complete disability awareness training, or any reasonable reason"},
+    {q:"What must you do if you sell or transfer your plate?", a:"You MUST inform the Council of the transaction"},
+    {q:"Do you have to use a meter in a Private Hire vehicle?", a:"By LAW, no. But by convention all Cardiff Private Hire vehicles are metered."},
+    {q:"What is a Private Hire Operators Licence?", a:"A licence issued by the Council to a private hire company to allow them to trade as a private hire company. The licence holder must meet the same standards of probity as their drivers."},
+  ],
+  locations: [
+    {q:"Where is the Principality Stadium (Millennium Stadium)?", a:"Westgate Street, City Centre"},
+    {q:"Where is Cardiff Castle?", a:"Castle Street, City Centre"},
+    {q:"Where is Cardiff City Hall?", a:"Gorsedd Gardens Road, Cathays Park"},
+    {q:"Where is County Hall?", a:"Hemmingway Road, Cardiff Bay"},
+    {q:"Where is the National Assembly / Senedd?", a:"Pierhead Street, Cardiff Bay"},
+    {q:"Where is the National Museum of Wales?", a:"Gorsedd Gardens Road, Cathays Park"},
+    {q:"Where is the Motorpoint Arena?", a:"Mary Ann Street, City Centre"},
+    {q:"Where is Techniquest?", a:"Stuart Street, Cardiff Bay"},
+    {q:"Where is the Mermaid Quay?", a:"Bute Street, Cardiff Bay"},
+    {q:"Where is Cardiff Central Station?", a:"Central Square, City Centre"},
+    {q:"Where is SWALEC Stadium (Cricket)?", a:"Sophia Gardens, Riverside"},
+    {q:"Where is Cardiff City FC Stadium?", a:"Leckwith Road, Leckwith"},
+    {q:"Where is Llandaff Cathedral?", a:"Cathedral Close, Llandaff"},
+    {q:"Where is Castle Coch?", a:"Castle Road, Tongwynlais"},
+    {q:"Where is the Museum of Welsh Life (Welsh Folk Museum)?", a:"Castle Hill, St Fagans"},
+    {q:"Where is the Sherman Theatre?", a:"Sengenhydd Road, Cathays"},
+    {q:"Where is the Chapter Arts Theatre?", a:"Market Place, Canton"},
+    {q:"Where is BBC Studios?", a:"Llantrisant Road, Llandaff"},
+    {q:"Where is the Magistrates Court?", a:"Fitzalan Place, Adamsdown"},
+    {q:"Where is Crown Court / Law Courts?", a:"King Edward VII Ave, Cathays Park"},
+    {q:"Where is Companies House?", a:"Crown Way, Maindy"},
+    {q:"Where is Cineworld Cinema?", a:"Mary Ann Street, City Centre"},
+    {q:"Where is the Vue Cinema?", a:"Stadium (City Centre)"},
+    {q:"Where is Roath Park?", a:"Lake Road East/West, Lakeside"},
+    {q:"Where is Victoria Park?", a:"Cowbridge Road East, Canton"},
+  ],
+  hospitals: [
+    {q:"Where is University Hospital Wales (UHW)?", a:"King George V Drive, HEATH"},
+    {q:"Where is Llandough Hospital?", a:"Penlan Road, LLANDOUGH"},
+    {q:"Where is Rookwood Hospital?", a:"Fairwater Road, LLANDAFF"},
+    {q:"Where is Velindre (Cancer) Hospital?", a:"Velindre Road, WHITCHURCH"},
+    {q:"Where is Whitchurch Hospital?", a:"Park Road, WHITCHURCH"},
+    {q:"Where is the Spire (BUPA) Hospital?", a:"Croescadarn Road, PENTWYN"},
+    {q:"Where is St Davids Hospital?", a:"Cowbridge Road East, CANTON"},
+    {q:"Where is Barry Community Hospital?", a:"Colcot Road, BARRY"},
+    {q:"Where is Royal Gwent Hospital?", a:"Cardiff Road, NEWPORT"},
+    {q:"Where is Neville Hall Hospital?", a:"Brecon Road, ABERGAVENNY"},
+    {q:"Where is Royal Glamorgan Hospital?", a:"Ynys Mardy Road, LLANTRISANT"},
+    {q:"Where is Princess of Wales Hospital?", a:"Coity, BRIDGEND"},
+    {q:"Where is Prince Charles Hospital?", a:"Gurnos, MERTHYR TYDFIL"},
+    {q:"Where is the Blood Transfusion Service?", a:"Ely Valley Road, PONTYCLUN"},
+  ],
+  hotels: [
+    {q:"Where is the Hilton Hotel?", a:"Greyfriars Road, City Centre"},
+    {q:"Where is Park Plaza?", a:"Greyfriars Road, City Centre"},
+    {q:"Where is Jurys Hotel (Park Hotel)?", a:"Park Place, City Centre"},
+    {q:"Where is the Angel Hotel?", a:"Castle Street, City Centre"},
+    {q:"Where is The Marriott?", a:"Mill Lane, City Centre"},
+    {q:"Where is Radisson Blu?", a:"Bute Terrace, City Centre"},
+    {q:"Where is Sleeperz Hotel?", a:"Station Approach, City Centre"},
+    {q:"Where is St Davids Hotel?", a:"Havannah Street, Cardiff Bay"},
+    {q:"Where is the Novotel?", a:"Schooner Way, Cardiff Bay"},
+    {q:"Where is Future Inn?", a:"Hemmingway Road, Cardiff Bay"},
+    {q:"Where is Holland House (Mercure)?", a:"Newport Road, Roath"},
+    {q:"Where is the Village Hotel?", a:"Pendywyallt Road, Coryton"},
+    {q:"Where is New House Country Hotel?", a:"Thornhill Road, Thornhill"},
+    {q:"Where is Manor Park Hotel?", a:"Thornhill Road, Thornhill"},
+    {q:"Where is Jolyons Hotel?", a:"Cathedral Road, Pontcanna"},
+    {q:"Where is the Beverley Hotel?", a:"Cathedral Road, Pontcanna"},
+    {q:"Where is the Copthorne Hotel?", a:"Copthorne Way, Culverhouse Cross"},
+    {q:"Where is Cardiff International Hotel?", a:"Merthyr Road, Tongwynlais"},
+    {q:"Where is the Park Inn (Llanedyrn)?", a:"Circle Way East, Llanedyrn"},
+    {q:"Where is the Campanile Hotel?", a:"Caxton Place, Pentwyn"},
+  ],
+  police: [
+    {q:"Where is Fairwater Police Station?", a:"Norbury Road, FAIRWATER"},
+    {q:"Where is Roath Police Station?", a:"Clifton Street, ROATH"},
+    {q:"Where is Rumney Police Station?", a:"Newport Road, RUMNEY"},
+    {q:"Where is the City Centre Police Station?", a:"King Edward VII Ave, CATHAYS PARK"},
+    {q:"Where is Cardiff Bay Police Station?", a:"James Street, BAY"},
+    {q:"Where is Llanishen Police Station?", a:"Station Road, LLANISHEN"},
+    {q:"Where is Cathays Police Station?", a:"Crwys Road, CATHAYS"},
+  ],
+  tourist: [
+    {q:"Where is the Millennium Centre?", a:"Bute Place, Cardiff Bay"},
+    {q:"Where is the Red Dragon Centre?", a:"Hemmingway Road, Cardiff Bay"},
+    {q:"Where is Cardiff Ice Arena?", a:"Olympian Way, Sports Village"},
+    {q:"Where is the Wales Swimming Pool?", a:"Empire Way, Sports Village"},
+    {q:"Where is the White Water Centre?", a:"Watkiss Way, Sports Village"},
+    {q:"Where is the Pierhead Building?", a:"Plas Roald Dahl, Cardiff Bay"},
+    {q:"Where is the National Sports Centre (SWALEC)?", a:"Sophia Gardens, Riverside"},
+    {q:"Where is Cardiff Arms Park?", a:"Westgate Street, City Centre"},
+    {q:"Where is Bute Park?", a:"Cowbridge Road East, City Centre"},
+    {q:"Where is Cefn Onn Parc?", a:"Cherry Orchard Road, Lisvane"},
+    {q:"Where is Cosmeston Park?", a:"Lavernock Road, Lavernock"},
+  ],
+  public: [
+    {q:"Where is the Senedd (National Assembly voting chamber)?", a:"Pierhead Street, Cardiff Bay"},
+    {q:"Where is the National Assembly administrative building?", a:"King Edward VII Ave, Cathays Park"},
+    {q:"Where is County Hall?", a:"Hemmingway Road, Cardiff Bay"},
+    {q:"Where is the Registry Office?", a:"King Edward VII Ave, Cathays Park"},
+    {q:"Where is the Fire Service HQ?", a:"Adams Street, Adamsdown"},
+    {q:"Where is the Cardiff Bus Depot?", a:"Sloper Road, Leckwith"},
+    {q:"Where is HMP Cardiff?", a:"Knox Road, City Centre"},
+    {q:"Where is St Davids Cathedral (not Llandaff)?", a:"Charles Street, City Centre"},
+    {q:"Where is the Jewish Synagogue?", a:"Cyncoed Gardens, Cyncoed"},
+    {q:"Where is the Sikh Centre Cardiff?", a:"Tudor Street, Riverside"},
+    {q:"Where is the S Wales Islamic Centre?", a:"Alice Street, Cardiff Bay"},
+    {q:"Where is Mansion House (Lord Mayor's House)?", a:"Richmond Road, Roath"},
+  ]
+};
+
+// ============ QUIZ DATA ============
+
+const quizData = {
+  licensing: [
+    {q:"What colour is a Hackney Carriage licence plate?", opts:["Yellow","White","Green","Blue"], ans:1},
+    {q:"What colour is a Private Hire licence plate?", opts:["White","Blue","Yellow","Red"], ans:2},
+    {q:"Within how many hours must you notify the Council after an accident?", opts:["24 hours","48 hours","72 hours","1 week"], ans:2},
+    {q:"What is the minimum legal tyre tread depth?", opts:["2.0mm","1.6mm","3.0mm","1.0mm"], ans:1},
+    {q:"What safety equipment must you carry by Cardiff bye law?", opts:["First aid kit only","Fire extinguisher only","First aid kit and fire extinguisher","Reflective triangle"], ans:2},
+    {q:"Where must your driver ID badge NEVER be displayed?", opts:["On your lapel","On a lanyard","Hanging from rear view mirror","On your jacket"], ans:2},
+    {q:"Can a Hackney Carriage be used as Private Hire?", opts:["Never","Yes, but not vice versa","Only at night","Only with special permit"], ans:1},
+    {q:"How long do you have to find a lost property owner before handing to police?", opts:["24 hours","48 hours","72 hours","1 week"], ans:1},
+    {q:"What route must a driver take on any journey?", opts:["The scenic route","The motorway where possible","The shortest and most direct","Any route the driver prefers"], ans:2},
+    {q:"What jacket colour denotes a guide dog for the blind?", opts:["Red","Burgundy","Yellow","Green"], ans:2},
+  ],
+  locations: [
+    {q:"Where is the National Museum of Wales?", opts:["The Hayes","Gorsedd Gardens Road","Park Place","Museum Avenue"], ans:1},
+    {q:"What road is Cardiff City Hall on?", opts:["Park Place","Museum Avenue","Gorsedd Gardens Road","City Hall Road"], ans:2},
+    {q:"Where is County Hall?", opts:["Pierhead Street","King Edward VII Ave","Hemmingway Road","Bute Terrace"], ans:2},
+    {q:"What road is the Principality Stadium on?", opts:["Castle Street","Westgate Street","Wood Street","Park Street"], ans:1},
+    {q:"Where is the Motorpoint Arena?", opts:["St Mary Street","The Hayes","Mary Ann Street","Churchill Way"], ans:2},
+    {q:"Where is Cardiff Central Station?", opts:["Central Square","Station Terrace","Wood Street","Guildford Street"], ans:0},
+    {q:"Where is the Magistrates Court?", opts:["King Edward VII Ave","Park Street","Fitzalan Place","Newport Road"], ans:2},
+    {q:"Where is Companies House?", opts:["Crown Way","King Edward VII Ave","Newport Road","Whitchurch Road"], ans:0},
+    {q:"What road is the National Assembly (Senedd) on?", opts:["Hemmingway Road","Bute Street","Pierhead Street","Stuart Street"], ans:2},
+    {q:"Where is the Sherman Theatre?", opts:["Greyfriars Road","The Hayes","Market Place","Sengenhydd Road"], ans:3},
+  ],
+  hospitals: [
+    {q:"What road is UHW (University Hospital Wales) on?", opts:["Velindre Road","Penlan Road","King George V Drive","Fairwater Road"], ans:2},
+    {q:"What area is Llandough Hospital in?", opts:["Canton","Llandaff","Llandough","Whitchurch"], ans:2},
+    {q:"Where is Rookwood Hospital?", opts:["Fairwater Road, Llandaff","Park Road, Whitchurch","Penlan Road, Llandough","Croescadarn Road, Pentwyn"], ans:0},
+    {q:"Which hospital is on Velindre Road?", opts:["UHW","Rookwood","Whitchurch Hospital","Velindre (Cancer) Hospital"], ans:3},
+    {q:"Where is the Spire (BUPA) Hospital?", opts:["Pentwyn","Canton","Heath","Llandaff"], ans:0},
+    {q:"What road is St Davids Hospital on?", opts:["Cathedral Road","Cowbridge Road East","Newport Road","Llandaff Road"], ans:1},
+    {q:"Where is Royal Gwent Hospital?", opts:["Bridgend","Newport","Abergavenny","Llantrisant"], ans:1},
+    {q:"What road is Whitchurch Hospital on?", opts:["Whitchurch Road","Merthyr Road","Park Road","Velindre Road"], ans:2},
+    {q:"Where is Prince Charles Hospital?", opts:["Bridgend","Barry","Merthyr Tydfil","Abergavenny"], ans:2},
+    {q:"Which hospital is on Penlan Road?", opts:["UHW","Rookwood","Llandough","St Davids"], ans:2},
+  ],
+  hotels: [
+    {q:"Where is the Hilton Hotel?", opts:["Park Place","Greyfriars Road","Mill Lane","Bute Terrace"], ans:1},
+    {q:"What road is The Marriott on?", opts:["Greyfriars Road","Churchill Way","Mill Lane","Bute Terrace"], ans:2},
+    {q:"Where is Jurys Hotel (Park Hotel)?", opts:["Park Place","Greyfriars Road","Mary Ann Street","St Marys Street"], ans:0},
+    {q:"What area is St Davids Hotel in?", opts:["City Centre","Roath","Adamsdown","Cardiff Bay"], ans:3},
+    {q:"What road are most Pontcanna hotels on?", opts:["Newport Road","Cathedral Road","Cowbridge Road East","Llandaff Road"], ans:1},
+    {q:"Where is the Novotel?", opts:["Hemmingway Road","Schooner Way","Havannah Street","Bute Terrace"], ans:1},
+    {q:"Where is the Village Hotel?", opts:["Thornhill Road","Pendywyallt Road","Merthyr Road","Park Road"], ans:1},
+    {q:"Where is New House Country Hotel?", opts:["Thornhill Road","Pendywyallt Road","Coryton","Newport Road"], ans:0},
+    {q:"Where is the Copthorne Hotel?", opts:["Culverhouse Cross","Leckwith","Cardiff Gate","Pentwyn"], ans:0},
+    {q:"What road is Radisson Blu on?", opts:["Churchill Way","Mary Ann Street","Bute Terrace","St Marys Street"], ans:2},
+  ],
+  mixed: []
+};
+// Build mixed quiz
+quizData.mixed = [...quizData.licensing.slice(0,3), ...quizData.locations.slice(0,3), ...quizData.hospitals.slice(0,2), ...quizData.hotels.slice(0,2)];
+
+// ============ STATE ============
+let fcCards = [], fcIndex = 0, fcScore = {easy:0, hard:0}, fcRevealed = false;
+let quizQuestions = [], quizIndex = 0, quizScore = 0, quizAnswered = false;
+let timerInterval = null, timerRunning = false, timerSeconds = 0;
+
+// ============ NAVIGATION ============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const navBtns = document.querySelectorAll('.nav-btn');
+  navBtns.forEach(b => { if(b.textContent.toLowerCase().includes(id.toLowerCase().substring(0,4))) b.classList.add('active'); });
+  if(id === 'flashcards') loadFlashcards();
+  if(id === 'quiz') startQuiz();
+  if(id === 'routes') renderRoutes();
+  if(id === 'reference') renderRef();
+}
+
+// ============ TIMER ============
+function toggleTimer() {
+  if(timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-btn').textContent = '▶';
+  } else {
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+      const s = (timerSeconds%60).toString().padStart(2,'0');
+      document.getElementById('timer').textContent = m+':'+s;
+      const pct = Math.min(100, (timerSeconds/1500)*100);
+      document.getElementById('timer-fill').style.width = pct+'%';
+    }, 1000);
+    timerRunning = true;
+    document.getElementById('timer-btn').textContent = '⏸';
+  }
+}
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 0;
+  document.getElementById('timer').textContent = '00:00';
+  document.getElementById('timer-fill').style.width = '0%';
+  document.getElementById('timer-btn').textContent = '▶';
+}
+
+// ============ FLASHCARDS ============
+function loadFlashcards() {
+  const cat = document.getElementById('fc-category').value;
+  fcCards = [...flashcardData[cat]];
+  // Shuffle
+  for(let i = fcCards.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [fcCards[i],fcCards[j]] = [fcCards[j],fcCards[i]];
+  }
+  fcIndex = 0; fcScore = {easy:0,hard:0}; fcRevealed = false;
+  renderCard();
+}
+function renderCard() {
+  if(fcIndex >= fcCards.length) {
+    document.getElementById('card-q').textContent = `✅ All ${fcCards.length} cards done! Easy: ${fcScore.easy} | Hard: ${fcScore.hard}`;
+    document.getElementById('card-a').textContent = '';
+    document.getElementById('card-hint').textContent = 'Select a category to restart';
+    document.getElementById('fc-counter').textContent = `Complete!`;
+    return;
+  }
+  const card = fcCards[fcIndex];
+  document.getElementById('card-q').textContent = card.q;
+  document.getElementById('card-a').textContent = card.a;
+  document.getElementById('fc-counter').textContent = `Card ${fcIndex+1} of ${fcCards.length}`;
+  document.getElementById('flashcard').classList.remove('revealed');
+  document.getElementById('card-hint').style.display = 'block';
+  document.getElementById('card-label').textContent = 'Question';
+  fcRevealed = false;
+  updateFcScore();
+}
+function revealCard() {
+  if(!fcRevealed) {
+    document.getElementById('flashcard').classList.add('revealed');
+    document.getElementById('card-hint').style.display = 'none';
+    document.getElementById('card-label').textContent = 'Answer';
+    fcRevealed = true;
+  }
+}
+function nextCard() { fcIndex++; renderCard(); }
+function markCard(type) {
+  if(type === 'easy') fcScore.easy++;
+  else fcScore.hard++;
+  nextCard();
+}
+function updateFcScore() {
+  document.getElementById('fc-score-display').textContent = `Score: ${fcScore.easy} easy / ${fcScore.hard} hard`;
+}
+
+// ============ QUIZ ============
+function startQuiz() {
+  const cat = document.getElementById('quiz-category').value;
+  quizQuestions = [...quizData[cat]];
+  for(let i = quizQuestions.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [quizQuestions[i],quizQuestions[j]] = [quizQuestions[j],quizQuestions[i]];
+  }
+  quizQuestions = quizQuestions.slice(0,10);
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('quiz-result').style.display = 'none';
+  renderQuestion();
+}
+function renderQuestion() {
+  if(quizIndex >= quizQuestions.length) { showResult(); return; }
+  const q = quizQuestions[quizIndex];
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-counter').textContent = `Question ${quizIndex+1} of ${quizQuestions.length}`;
+  document.getElementById('quiz-score-live').textContent = `Score: ${quizScore}`;
+  document.getElementById('quiz-progress').style.width = `${((quizIndex+1)/quizQuestions.length)*100}%`;
+  document.getElementById('quiz-feedback').style.display = 'none';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+  quizAnswered = false;
+  const opts = document.getElementById('quiz-opts');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = () => answerQuestion(i);
+    opts.appendChild(btn);
+  });
+}
+function answerQuestion(i) {
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  const fb = document.getElementById('quiz-feedback');
+  if(i === q.ans) {
+    opts[i].classList.add('correct');
+    quizScore++;
+    fb.className = 'quiz-feedback correct';
+    fb.innerHTML = '✅ Correct!';
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.className = 'quiz-feedback wrong';
+    fb.innerHTML = `❌ Incorrect. The correct answer is: <span class="correct-ans">${q.opts[q.ans]}</span>`;
+  }
+  fb.style.display = 'block';
+  document.getElementById('quiz-score-live').textContent = `Score: ${quizScore}`;
+  document.getElementById('quiz-next-btn').style.display = 'block';
+  quizIndex++;
+}
+function nextQuestion() { renderQuestion(); }
+function showResult() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'block';
+  const total = quizQuestions.length;
+  document.getElementById('score-big').textContent = `${quizScore}/${total}`;
+  const pct = Math.round((quizScore/total)*100);
+  let msg = '';
+  if(pct === 100) msg = '🏆 Perfect score! Outstanding!';
+  else if(pct >= 80) msg = '🌟 Excellent work! Almost exam-ready!';
+  else if(pct >= 60) msg = '👍 Good progress! Keep practising.';
+  else msg = '📚 Keep studying — review the flashcards and try again.';
+  document.getElementById('score-msg').textContent = msg;
+}
+
+// ============ ROUTES ============
+function renderRoutes() {
+  const container = document.getElementById('routes-list');
+  container.innerHTML = '';
+  routes.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'route-item';
+    div.innerHTML = `
+      <div class="route-header" onclick="toggleRoute(this)">
+        <span class="route-num">${r.n}</span>
+        <span class="route-title">${r.from} → ${r.to}</span>
+        <span class="route-toggle">▾</span>
+      </div>
+      <div class="route-body">
+        <div class="route-path">${r.path}</div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+function toggleRoute(header) {
+  const item = header.parentElement;
+  item.classList.toggle('open');
+}
+function filterRoutes() {
+  const q = document.getElementById('route-search').value.toLowerCase();
+  const items = document.querySelectorAll('.route-item');
+  items.forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = text.includes(q) ? 'block' : 'none';
+  });
+}
+
+// ============ REFERENCE ============
+let currentRef = 'hotels';
+const refData = {hotels, hospitals, police, tourist: tourist, public: publicBuildings, pubs, interest};
+const refIds = {hotels:'hotels-body', hospitals:'hospitals-body', police:'police-body', tourist:'tourist-body', public:'public-body', pubs:'pubs-body', interest:'interest-body'};
+
+function renderRef() {
+  Object.keys(refData).forEach(key => {
+    const tbody = document.getElementById(refIds[key]);
+    if(tbody) {
+      tbody.innerHTML = '';
+      refData[key].forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${row[0]}</strong></td><td>${row[1]}</td><td><span class="tag">${row[2]}</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+  });
+}
+function showRef(key) {
+  currentRef = key;
+  document.querySelectorAll('.ref-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ref-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('ref-'+key).classList.add('active');
+  document.getElementById('ref-search').value = '';
+  filterRef();
+}
+function filterRef() {
+  const q = document.getElementById('ref-search').value.toLowerCase();
+  const active = document.querySelector('.ref-content.active');
+  if(!active) return;
+  const rows = active.querySelectorAll('tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// Init
+loadFlashcards();
+renderRoutes();
+renderRef();
+</script>
+</body>
+</html>
